@@ -6,6 +6,8 @@ import CalculatorsPage from './pages/CalculatorsPage'
 import EnergyKnowledgePage from './pages/EnergyKnowledgePage'
 import FluentGuidePage from './pages/FluentGuidePage'
 import FluentMeshingPage from './pages/FluentMeshingPage'
+import IcepakGuidePage from './pages/IcepakGuidePage'
+import ComsolGuidePage from './pages/ComsolGuidePage'
 import FormulaLibraryPage from './pages/FormulaLibraryPage'
 import HomePage from './pages/HomePage'
 import CfdPracticePage from './pages/CfdPracticePage'
@@ -21,7 +23,9 @@ import './App.css'
 function App() {
   const isSolutionWorkbench = useMatch('/fluent-guide')
   const isMeshingWorkbench = useMatch('/fluent-meshing')
-  const isWorkbench = Boolean(isSolutionWorkbench || isMeshingWorkbench)
+  const isIcepakWorkbench = useMatch('/icepak-guide')
+  const isComsolWorkbench = useMatch('/comsol-guide')
+  const isWorkbench = Boolean(isSolutionWorkbench || isMeshingWorkbench || isIcepakWorkbench || isComsolWorkbench)
   const [searchOpen, setSearchOpen] = useState(false)
 
   useEffect(() => {
@@ -58,6 +62,8 @@ function App() {
             </NavLink>
             <NavLink to="/fluent-meshing">Fluent Meshing</NavLink>
             <NavLink to="/fluent-guide">Fluent 功能导览</NavLink>
+            <NavLink to="/icepak-guide">Icepak 电子散热</NavLink>
+            <NavLink to="/comsol-guide">COMSOL 多物理场</NavLink>
             <NavLink to="/calculators">参数计算</NavLink>
             <NavLink to="/formulas">CFD 公式库</NavLink>
             <NavLink to="/cfd-practice">实战向导</NavLink>
@@ -104,6 +110,8 @@ function App() {
           />
           <Route path="/fluent-meshing" element={<FluentMeshingPage />} />
           <Route path="/fluent-guide" element={<FluentGuidePage />} />
+          <Route path="/icepak-guide" element={<IcepakGuidePage />} />
+          <Route path="/comsol-guide" element={<ComsolGuidePage />} />
           <Route path="*" element={
             <div className="page">
               <PageHeader title="找不到这个页面" description="请检查地址，或从首页进入工作台。"

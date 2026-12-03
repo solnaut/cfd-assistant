@@ -2,14 +2,18 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import App from '../App'
+import { FluentIcon } from '../fluentMock/FluentIcons'
 import {
   faultTolerantWorkflowSteps,
   meshingControlCatalog,
+  meshingDialogConfig,
   meshingRibbonTabs,
   visibleWatertightSteps,
   watertightWorkflowSteps,
 } from '../fluentMock/meshing/meshingData'
+import { getGlobalSearchIndex } from '../search/globalSearchIndex'
 import { meshingExplanations } from '../fluentMock/meshing/meshingExplanations'
+import { importSizeField, serializeSizeField } from '../fluentMock/meshing/meshingSizeField'
 import { meshingOperationGuides } from '../fluentMock/meshing/meshingOperationGuides'
 import {
   buildMeshingToSolutionHandoff,
@@ -18,7 +22,133 @@ import {
   parseAndExecuteMeshingTui,
 } from '../fluentMock/meshing/meshingState'
 
+describe('Fluent Meshing tab audit', () => {
+  function open(path = '/fluent-meshing') {
+    window.sessionStorage.clear()
+    return render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+  }
+
+  it('audits all ribbon, workflow, outline and viewport tabs', () => {
+    const fallback = render(<FluentIcon name="guide" />)
+    const guideGlyph = fallback.container.querySelector('svg')!.innerHTML
+    fallback.unmount()
+    const { container } = open()
+    const ribbonTabs = within(screen.getByRole('navigation', { name: 'Command tabs' }))
+    const inventory = ['File', 'Workflow', 'Geometry', 'Surface Mesh', 'Volume Mesh', 'Zones & Tools', 'View', 'Solution', 'Help']
+    expect(ribbonTabs.getAllByRole('button').map((tab) => tab.textContent)).toEqual(inventory)
+    for (const { label, groups } of meshingRibbonTabs) {
+      const tab = ribbonTabs.getByRole('button', { name: label })
+      fireEvent.click(tab)
+      expect(tab).toHaveAttribute('aria-pressed', 'true')
+      const renderedGroups = [...container.querySelectorAll<HTMLElement>('.fluent-ribbon-group')]
+      expect(renderedGroups).toHaveLength(groups.length)
+      for (const [index, group] of groups.entries()) {
+        const rendered = within(renderedGroups[index])
+        expect(rendered.getByText(group.label, { selector: '.fluent-ribbon-group-label' })).toBeVisible()
+        expect(rendered.getAllByRole('button')).toHaveLength(group.commands.length)
+        for (const command of group.commands) {
+          const control = rendered.getByRole('button', { name: command.label })
+          expect(control).toBeEnabled()
+          const icon = control.querySelector('svg')
+          expect(icon, command.id).not.toBeNull()
+          expect(icon!.innerHTML === guideGlyph, command.id).toBe(command.id === 'meshing-ribbon-help-formula')
+        }
+      }
+    }
+    const left = within(screen.getByRole('complementary', { name: 'Workflow' }))
+    for (const name of ['Outline View', 'Workflow']) {
+      const tab = left.getByRole('tab', { name })
+      fireEvent.click(tab)
+      expect(tab).toHaveAttribute('aria-selected', 'true')
+    }
+    const viewport = within(screen.getByRole('region', { name: 'Graphics' }))
+    for (const name of ['CAD Geometry', 'Surface Mesh', 'Volume Mesh', 'Quality Histogram']) {
+      const tab = viewport.getByRole('button', { name })
+      fireEvent.click(tab)
+      expect(tab).toHaveAttribute('aria-pressed', 'true')
+    }
+  })
+
+  it('opens all nine multi-tab dialogs through the ribbon and visits all 27 tabs', () => {
+    open()
+    const list = screen.getByRole('navigation', { name: 'Command tabs' })
+    const commands = within(list.parentElement!.querySelector<HTMLElement>('.fluent-ribbon-groups')!)
+    const opened = new Set<string>()
+    let tabsVisited = 0
+    for (const { label, groups } of meshingRibbonTabs) {
+      fireEvent.click(within(list).getByRole('button', { name: label }))
+      for (const command of groups.flatMap(({ commands }) => commands)) {
+        if (!command.dialogId || opened.has(command.dialogId)) continue
+        opened.add(command.dialogId)
+        fireEvent.click(commands.getByRole('button', { name: command.label }))
+        const { title, tabs } = meshingDialogConfig[command.dialogId]
+        const modal = screen.getByRole('dialog', { name: title })
+        const dialog = within(modal)
+        expect(dialog.getAllByRole('tab').map((item) => item.textContent)).toEqual(tabs.map((item) => item.label))
+        for (const { label: name } of tabs) {
+          const tab = dialog.getByRole('tab', { name })
+          fireEvent.click(tab)
+          expect(tab).toHaveAttribute('aria-selected', 'true')
+          const panel = dialog.getByRole('tabpanel', { name })
+          expect(panel).toHaveAttribute('id', tab.getAttribute('aria-controls'))
+          expect(panel.querySelector('input, button, select'), title + ' / ' + name).toBeVisible()
+          tabsVisited++
+        }
+        fireEvent.click(dialog.getByRole('button', { name: 'Close ' + title }))
+        expect(modal).not.toBeInTheDocument()
+      }
+    }
+    expect([...opened].sort()).toEqual(Object.keys(meshingDialogConfig).sort())
+    expect(opened.size).toBe(9)
+    expect(tabsVisited).toBe(27)
+  })
+
+  it('routes all three settings dialogs through global search and their deep links', () => {
+    for (const id of ['meshing-size-field', 'meshing-prism-controls', 'meshing-wrap-setup'] as const) {
+      const address = '/fluent-meshing?task=' + id
+      expect(getGlobalSearchIndex().some(({ to, action }) => to === address && action?.value === id)).toBe(true)
+      const view = open(address)
+      expect(screen.getByRole('dialog', { name: meshingDialogConfig[id].title })).toBeVisible()
+      view.unmount()
+    }
+  })
+
+  it('shares edits between the prism tabs, and opens wrap settings from Quick Search', () => {
+    open('/fluent-meshing?task=meshing-prism-controls')
+    const dialog = within(screen.getByRole('dialog', { name: 'Boundary Layer & Prism Controls' }))
+    fireEvent.change(dialog.getByRole('spinbutton', { name: 'Layers' }), { target: { value: '8' } })
+    fireEvent.click(dialog.getByRole('tab', { name: 'Growth & Layers' }))
+    expect(dialog.getByRole('spinbutton', { name: 'Number of layers' })).toHaveValue(8)
+    fireEvent.click(dialog.getByRole('button', { name: 'Close Boundary Layer & Prism Controls' }))
+    const search = screen.getByRole('searchbox', { name: 'Quick Search' })
+    fireEvent.change(search, { target: { value: 'wrap setup' } })
+    fireEvent.click(within(screen.getByRole('search')).getByRole('button', { name: /Wrap & Fault-Tolerant Setup/ }))
+    const wrap = within(screen.getByRole('dialog', { name: 'Wrap & Fault-Tolerant Setup' }))
+    fireEvent.change(wrap.getByRole('spinbutton', { name: 'Material point X' }), { target: { value: '34' } })
+    fireEvent.click(wrap.getByRole('tab', { name: 'Feature Capture' }))
+    fireEvent.click(wrap.getByRole('tab', { name: 'Material Point' }))
+    expect(wrap.getByRole('spinbutton', { name: 'Material point X' })).toHaveValue(34)
+    fireEvent.click(wrap.getByRole('button', { name: 'Close Wrap & Fault-Tolerant Setup' }))
+    fireEvent.change(screen.getByRole('combobox', { name: 'Workflow Template' }), { target: { value: 'fault-tolerant' } })
+    fireEvent.click(within(screen.getByRole('complementary', { name: 'Workflow' })).getByRole('button', { name: /Identify Regions/ }))
+    expect(screen.getByLabelText('X (mm)')).toHaveValue('34')
+  })
+})
+
 describe('Fluent Meshing data & state machine', () => {
+  it('round-trips global and scoped local sizing in the teaching file and rejects invalid ranges', () => {
+    const initial = createInitialMeshingState()
+    const options = { ...initial.dialogSettings, scope: 'solid', autoCompute: false } as const
+    const data = serializeSizeField({ ...initial, dialogSettings: options, surfaceMesh: { ...initial.surfaceMesh, minSize: '2' } })
+    const saved = importSizeField(data)
+    expect(saved).not.toBeNull()
+    const result = fluentMeshingReducer({ ...initial, localSizings: [] }, { type: 'IMPORT_SIZE_FIELD', ...saved! })
+    expect(result.surfaceMesh.minSize).toBe('2')
+    expect(result.localSizings).toEqual(initial.localSizings)
+    expect(result.dialogSettings).toEqual(options)
+    expect(importSizeField(serializeSizeField({ ...initial, surfaceMesh: { ...initial.surfaceMesh, minSize: '30' } }))).toBeNull()
+  })
+
   it('has unique control IDs, populated ribbon tabs, and 100% explanation coverage', () => {
     const ids = meshingControlCatalog.map((item) => item.id)
     expect(new Set(ids).size).toBe(ids.length)
@@ -355,9 +485,9 @@ describe('Fluent Meshing data & state machine', () => {
     }
   })
 
-  it('provides complete structured operation guides for all 21 meshing topics and resolves fault-tolerant related task buttons', () => {
+  it('provides complete structured operation guides for all 24 meshing topics and resolves fault-tolerant related task buttons', () => {
     const keys = Object.keys(meshingExplanations)
-    expect(keys).toHaveLength(21)
+    expect(keys).toHaveLength(24)
     for (const key of keys) {
       const guide = meshingOperationGuides[key]
       expect(guide, key).toBeDefined()
@@ -389,7 +519,7 @@ describe('Fluent Meshing data & state machine', () => {
     )
 
     expect(meshingRibbonTabs).toHaveLength(9)
-    expect(Object.keys(meshingExplanations)).toHaveLength(21)
+    expect(Object.keys(meshingExplanations)).toHaveLength(24)
 
     const workbench = container.querySelector('.fluent-workbench') as HTMLElement
     const ribbon = within(screen.getByRole('navigation', { name: 'Command tabs' }).parentElement!)

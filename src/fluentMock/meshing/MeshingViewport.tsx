@@ -252,7 +252,7 @@ function MeshingGeometryCanvas({
   state: FluentMeshingState
   zoom: number
 }) {
-  const highlight = state.highlightedZone
+  const highlight = state.dialogSettings.edgeHighlight ? state.highlightedZone : null
   const showSurfaceTri = activeTab === 'surface-mesh'
   const showVolume = activeTab === 'volume-mesh'
   const hasBoi = state.localSizings.length > 0
@@ -261,7 +261,9 @@ function MeshingGeometryCanvas({
   const cutClipY = 40 + (state.cutPlanePosition / 100) * 180
 
   return (
-    <svg className="fluent-elbow" viewBox="0 0 430 285" aria-hidden="true">
+    <svg className="fluent-elbow" viewBox="0 0 430 285" aria-hidden="true"
+      shapeRendering={state.dialogSettings.antialiasing ? 'auto' : 'crispEdges'}
+      style={state.dialogSettings.headlight ? undefined : { filter: 'brightness(0.8)' }}>
       <defs>
         <clipPath id="meshing-elbow-clip">
           <path d="M48 147H235A69 69 0 0 0 304 78V40H376V78A141 141 0 0 1 235 219H48Z" />

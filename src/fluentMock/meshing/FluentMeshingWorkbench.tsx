@@ -121,7 +121,7 @@ export default function FluentMeshingWorkbench() {
     () => initialPrefs?.theme ?? 'light',
   )
   const [showDisclaimerModal, setShowDisclaimerModal] = useState(false)
-  const [activeDialog, setActiveDialog] = useState<MeshingDialogId | null>(null)
+  const [activeDialog, setActiveDialog] = useState<MeshingDialogId | null>(initialCatalogHit?.dialogId ?? null)
   const [ribbonId, setRibbonId] = useState(
     () => initialCatalogHit?.ribbonTabId ?? 'm-tab-workflow',
   )
@@ -179,6 +179,7 @@ export default function FluentMeshingWorkbench() {
         }
         if (hit?.explanationId) setActiveExplanationId(hit.explanationId)
         if (hit?.ribbonTabId) setRibbonId(hit.ribbonTabId)
+        if (hit?.dialogId) setActiveDialog(hit.dialogId)
         setInspectorTab('guide')
       } else if (detail.kind === 'meshing-troubleshoot') {
         setShowGuide(true)
@@ -214,6 +215,7 @@ export default function FluentMeshingWorkbench() {
         explanationId: string
         taskId?: MeshingTaskId
         ribbonTabId?: string
+        dialogId?: MeshingDialogId
         tokensText: string
       }
     | {
@@ -243,6 +245,7 @@ export default function FluentMeshingWorkbench() {
         explanationId: item.explanationId,
         taskId: item.taskId,
         ribbonTabId: item.ribbonTabId,
+        dialogId: item.dialogId,
         tokensText: [
           item.label,
           item.labelZh,
@@ -302,6 +305,7 @@ export default function FluentMeshingWorkbench() {
         setMobilePane('task')
       }
       if (hit.ribbonTabId) setRibbonId(hit.ribbonTabId)
+      if (hit.dialogId) setActiveDialog(hit.dialogId)
     } else if (hit.kind === 'troubleshoot') {
       setShowGuide(true)
       setInspectorTab('troubleshoot')
@@ -431,6 +435,8 @@ export default function FluentMeshingWorkbench() {
           <nav aria-label="站内导航" lang="zh-CN">
             <Link to="/">功能首页</Link>
             <Link to="/fluent-launcher">Fluent Launcher</Link>
+            <Link to="/icepak-guide">Icepak 电子散热</Link>
+            <Link to="/comsol-guide">COMSOL 多物理场</Link>
             <Link to="/calculators">参数计算</Link>
             <Link to="/formulas">CFD 公式库</Link>
             <Link to="/cfd-practice">实战向导</Link>
@@ -1164,6 +1170,8 @@ export default function FluentMeshingWorkbench() {
       <MeshingDialogs
         activeDialog={activeDialog}
         state={state}
+          faultSetup={workbench.sessions['fault-tolerant'].faultTolerant}
+          onUpdateFaultSetup={(patch) => dispatch({ type: 'UPDATE_WRAP_SETUP', patch })}
         dispatch={dispatch}
         label={label}
         language={language}
@@ -1888,6 +1896,7 @@ function MeshingTaskBody({
                       <option value="only-walls">only-walls</option>
                       <option value="selected-labels">selected-labels</option>
                       <option value="all-zones">all-zones</option>
+                    <option value="fluid-regions">Fluid Regions</option>
                     </select>
                   </div>
                 </>

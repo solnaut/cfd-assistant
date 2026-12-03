@@ -1,11 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import {
+  DEFAULT_SEARCH_SUGGESTIONS,
   countByCategory,
   getGlobalSearchIndex,
   searchGlobalIndex,
 } from '../search/globalSearchIndex'
 
 describe('global search index', () => {
+  it('returns results for every default suggestion, including Icepak and COMSOL', () => {
+    for (const suggestion of DEFAULT_SEARCH_SUGGESTIONS) {
+      expect(searchGlobalIndex(suggestion).length, suggestion).toBeGreaterThan(0)
+    }
+    expect(searchGlobalIndex('Icepak', 'icepak').length).toBeGreaterThan(0)
+    expect(searchGlobalIndex('焦耳热', 'comsol').length).toBeGreaterThan(0)
+  })
+
   it('indexes calculators, formulas, Fluent Solution, Fluent Meshing, troubleshooting, and TUI entries', () => {
     const index = getGlobalSearchIndex()
     expect(index.length).toBeGreaterThan(200)
@@ -49,6 +58,8 @@ describe('global search index', () => {
     expect(
       counts.knowledge +
         counts.meshing +
+        counts.icepak +
+        counts.comsol +
         counts.calculator +
         counts.solution +
         counts.troubleshoot +
@@ -57,5 +68,13 @@ describe('global search index', () => {
     ).toBe(counts.all)
 
     expect(searchGlobalIndex('   ')).toEqual([])
+  })
+
+  it('finds COMSOL lessons, reference topics, and solver troubleshooting', () => {
+    const index = getGlobalSearchIndex().filter(({ category }) => category === 'comsol')
+    expect(index.length).toBeGreaterThanOrEqual(269)
+    expect(searchGlobalIndex('Joule Heating', 'comsol').some(({ item }) => item.to.includes('topic='))).toBe(true)
+    expect(searchGlobalIndex('Singular matrix', 'comsol')[0].item.to).toContain('troubleshooting')
+    expect(index.filter(({ to }) => to.includes('?step='))).toHaveLength(8)
   })
 })

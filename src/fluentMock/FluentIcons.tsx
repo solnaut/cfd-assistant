@@ -386,6 +386,13 @@ const iconRenderers = {
       <path d="M4 15h16M4 11.5h16M4 7.5h16" stroke="#0284c7" strokeWidth="1.4" />
     </>
   ),
+  smooth: () => (
+    <>
+      <path d="M3 5h18v14H3z" fill="#d8f0ef" stroke="#0f766e" />
+      <path d="m3 12 6-4 6 7 6-3M9 5v14m6-14v14" stroke="#0284c7" />
+      <path d="M3 12c6-5 12 5 18 0" stroke="#c45b29" strokeWidth="1.8" />
+    </>
+  ),
   volumeMesh: () => (
     <>
       <rect x="4" y="5" width="16" height="14" fill="#d8f0ef" stroke="#0f766e" strokeWidth="1.5" />
@@ -458,6 +465,48 @@ const iconRenderers = {
 export type IconName = keyof typeof iconRenderers
 
 const toolIcons: Record<string, IconName> = {
+  'meshing-ribbon-import': 'geometry',
+  'meshing-ribbon-reset': 'fit',
+  'meshing-ribbon-switch-solution': 'switchMode',
+  'meshing-ribbon-file-io': 'save',
+  'meshing-ribbon-preferences': 'control',
+  'meshing-ribbon-wf-import': 'geometry',
+  'meshing-ribbon-wf-describe': 'info',
+  'meshing-ribbon-wf-share': 'adjacent',
+  'meshing-ribbon-wf-sizing': 'scale',
+  'meshing-ribbon-wf-surface': 'surface',
+  'meshing-ribbon-wf-layers': 'layers',
+  'meshing-ribbon-wf-volume': 'volumeMesh',
+  'meshing-size-field-mesh-command': 'scale',
+  'meshing-size-field-surface-mesh-command': 'scale',
+  'meshing-prism-controls-mesh-command': 'layers',
+  'meshing-prism-controls-volume-mesh-command': 'layers',
+  'meshing-wrap-setup-mesh-command': 'mesh',
+  'meshing-wrap-setup-geometry-command': 'mesh',
+  'meshing-ribbon-geom-view': 'geometry',
+  'meshing-ribbon-geom-regions': 'volumeMesh',
+  'meshing-ribbon-geom-boundaries': 'interface',
+  'meshing-ribbon-surf-sizing': 'scale',
+  'meshing-ribbon-surf-gen': 'surface',
+  'meshing-ribbon-surf-view': 'mesh',
+  'meshing-ribbon-surf-diag': 'check',
+  'meshing-ribbon-vol-bl': 'layers',
+  'meshing-ribbon-vol-gen': 'volumeMesh',
+  'meshing-ribbon-vol-improve': 'smooth',
+  'meshing-ribbon-vol-check': 'check',
+  'meshing-ribbon-vol-hist': 'quality',
+  'meshing-ribbon-zones-bc': 'interface',
+  'meshing-ribbon-zones-reg': 'volumeMesh',
+  'meshing-ribbon-zones-share': 'adjacent',
+  'meshing-ribbon-zones-manage': 'control',
+  'meshing-ribbon-view-cut': 'cutPlane',
+  'meshing-ribbon-view-cad': 'geometry',
+  'meshing-ribbon-view-quality': 'quality',
+  'meshing-ribbon-view-display': 'camera',
+  'meshing-ribbon-sol-switch': 'switchMode',
+  'meshing-ribbon-help-trouble': 'help',
+  'meshing-ribbon-help-calc': 'expression',
+  'meshing-ribbon-help-formula': 'guide',
   'read-case': 'read',
   'write-case': 'save',
   'file-read-menu': 'read',

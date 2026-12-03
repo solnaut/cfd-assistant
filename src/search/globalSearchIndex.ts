@@ -19,6 +19,10 @@ import { solutionTuiCatalog } from '../fluentMock/state/fluentTuiCommands'
 import { energyTopics, getEnergyCourse } from '../knowledge/energyPower'
 import { energyTopicBriefs } from '../knowledge/energyPower/topicBriefs'
 import { diagnosisPaths } from '../knowledge/cfdPractice'
+import { comsolSteps } from '../knowledge/comsolLesson'
+import { comsolReferenceEntries, comsolReferenceLink } from '../knowledge/comsolReference'
+import { icepakCase, icepakResultViews, icepakSteps } from '../knowledge/icepakLesson'
+import { icepakReferenceEntries, icepakReferenceLink } from '../knowledge/icepakReference'
 import { thermalLabs } from '../knowledge/thermalLabs'
 
 export type GlobalSearchCategory =
@@ -26,6 +30,8 @@ export type GlobalSearchCategory =
   | 'knowledge'
   | 'solution'
   | 'meshing'
+  | 'icepak'
+  | 'comsol'
   | 'calculator'
   | 'formula'
   | 'troubleshoot'
@@ -74,6 +80,8 @@ export const DEFAULT_SEARCH_SUGGESTIONS = [
   '发散',
   '傅里叶定律',
   '雷诺数',
+  'Icepak',
+  '焦耳热',
 ] as const
 
 export const GLOBAL_SEARCH_CATEGORY_LABELS: Record<GlobalSearchCategory, string> = {
@@ -81,6 +89,8 @@ export const GLOBAL_SEARCH_CATEGORY_LABELS: Record<GlobalSearchCategory, string>
   knowledge: '热流体工程图解',
   solution: 'Fluent 求解器',
   meshing: 'Fluent Meshing',
+  icepak: 'Icepak 电子散热',
+  comsol: 'COMSOL 多物理场',
   calculator: '参数计算',
   formula: 'CFD 公式',
   troubleshoot: '报错排查',
@@ -115,6 +125,32 @@ export function getGlobalSearchIndex(): GlobalSearchItem[] {
     summary: '压力基准、冷量、黏度及理想气体工况流量。', to: '/unit-converter', keywords: ['表压', '绝压', 'USRT', '单位转换', '标况'].map((word) => word.toLowerCase()) })
   pushUnique({ id: 'tool:cfd-selection', category: 'solution', title: 'CFD 模型与求解器选型向导', location: 'CFD 实战向导',
     summary: '按工况查看 Fluent 设置候选与验证要点。', to: '/cfd-practice', keywords: ['模型选型', '求解器推荐', '物理模型'] })
+  pushUnique({ id: 'icepak:guide', category: 'icepak', title: 'Icepak 电子散热工作台', location: '学习工作台',
+    summary: icepakCase.summary, to: '/icepak-guide', keywords: ['classic icepak', '电子冷却', '机箱散热', 'pcb'] })
+  pushUnique({ id: 'comsol:guide', category: 'comsol', title: 'COMSOL 多物理场工作台', location: '学习工作台',
+    summary: '铜母排焦耳热案例。练习几何、网格、耦合、求解与结果评价。', to: '/comsol-guide', keywords: ['comsol', 'busbar', '焦耳热', '母排'] })
+  for (const step of comsolSteps) {
+    pushUnique({ id: 'comsol:step:' + step.id, category: 'comsol', title: step.title, subtitle: step.en, location: 'COMSOL → 母排教学',
+      summary: step.instruction, to: '/comsol-guide?step=' + step.id, keywords: [step.en.toLowerCase(), 'busbar', '母排'] })
+  }
+  for (const entry of comsolReferenceEntries) {
+    const troubleshooting = entry.path.startsWith('troubleshooting/')
+    pushUnique({ id: 'comsol:ref:' + entry.path, category: 'comsol', title: entry.zh, subtitle: entry.title,
+      location: troubleshooting ? 'COMSOL → 报错排查' : 'COMSOL → 功能参考', summary: entry.summary,
+      to: comsolReferenceLink(entry.path), keywords: [entry.title.toLowerCase(), entry.path, entry.en.toLowerCase(), entry.zh] })
+  }
+  for (const step of icepakSteps) {
+    const resultKeywords = step.id === 'results' ? icepakResultViews.flatMap(({ title, term }) => [title, term]) : []
+    pushUnique({ id: `icepak:${step.id}`, category: 'icepak', title: step.title, subtitle: step.term, location: 'Icepak 电子散热',
+      summary: step.instruction, to: `/icepak-guide?step=${step.id}`,
+      keywords: [step.menu, ...resultKeywords, ...step.fields.flatMap(({ label, term }) => [label, term])].map((word) => word.toLowerCase()) })
+  }
+  for (const { path, topic, trail } of icepakReferenceEntries) {
+    const context = trail.map(({ term }) => term).join(' → ')
+    pushUnique({ id: `icepak:ref:${path}`, category: 'icepak', title: topic.title, subtitle: topic.term,
+      location: `Icepak → ${context}`, summary: topic.meaning, to: icepakReferenceLink(path),
+      keywords: [...trail.flatMap(({ title, term }) => [title, term]), topic.menu ?? ''].map((word) => word.toLowerCase()) })
+  }
   for (const path of diagnosisPaths) {
     pushUnique({ id: `practice:${path.id}`, category: 'troubleshoot', title: path.label, location: 'CFD 实战向导',
       summary: path.steps[0].detail, to: `/cfd-practice?mode=diagnosis&symptom=${path.id}`,
@@ -247,7 +283,7 @@ export function getGlobalSearchIndex(): GlobalSearchItem[] {
 
   for (const item of meshingControlCatalog) {
     const expl = meshingExplanations[item.explanationId]
-    const taskTarget = item.taskId ?? 'wm-import-geometry'
+    const taskTarget = item.dialogId ?? item.taskId ?? 'wm-import-geometry'
     pushUnique({
       id: `meshing:${item.id}`,
       category: 'meshing',
@@ -415,6 +451,8 @@ export function countByCategory(query: string): Record<GlobalSearchCategory, num
     knowledge: 0,
     solution: 0,
     meshing: 0,
+    icepak: 0,
+    comsol: 0,
     calculator: 0,
     formula: 0,
     troubleshoot: 0,

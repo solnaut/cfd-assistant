@@ -1582,6 +1582,8 @@ export default function FluentSolverMock() {
           <nav aria-label="站内导航" lang="zh-CN">
             <Link to="/">功能首页</Link>
             <Link to="/fluent-launcher">Fluent Launcher</Link>
+            <Link to="/icepak-guide">Icepak 电子散热</Link>
+            <Link to="/comsol-guide">COMSOL 多物理场</Link>
             <Link to="/calculators">参数计算</Link>
             <Link to="/formulas">CFD 公式库</Link>
             <Link to="/cfd-practice">实战向导</Link>

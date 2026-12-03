@@ -17,6 +17,8 @@ const CATEGORY_ORDER: GlobalSearchCategory[] = [
   'knowledge',
   'solution',
   'meshing',
+  'icepak',
+  'comsol',
   'calculator',
   'formula',
   'troubleshoot',
@@ -175,7 +177,7 @@ export function GlobalSearchModal({
             type="search"
             autoFocus
             aria-label="搜索计算器、CFD 公式、Fluent 控件或报错"
-            placeholder="搜索计算器、CFD 公式、Fluent 控件、TUI 命令或常见报错…"
+            placeholder="搜索计算器、CFD 公式、Fluent、Icepak、COMSOL 或报错…"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value)

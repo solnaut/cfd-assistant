@@ -7,6 +7,7 @@ body:has(.fluent-workbench) {
 .fluent-workbench {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
   height: 100dvh;
   min-height: 590px;
@@ -68,17 +69,39 @@ body:has(.fluent-workbench) {
 
 .fluent-topbar {
   min-height: 36px;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 3px 10px;
   color: #edf4fb;
   background: var(--fl-night);
 }
 
 .fluent-topbar-brand {
-  gap: 18px;
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 10px;
 }
 
-.fluent-topbar-brand nav,
+.fluent-topbar-brand nav {
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 6px;
+  font-size: 11.5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.fluent-topbar-brand nav::-webkit-scrollbar {
+  display: none;
+}
+
 .fluent-topbar-actions {
-  gap: 8px;
+  flex: 0 0 auto;
+  gap: 5px;
+}
+
+.fluent-topbar :is(a, button, select, .fluent-mode-pill) {
+  white-space: nowrap;
 }
 
 .fluent-topbar a {
@@ -100,9 +123,9 @@ body:has(.fluent-workbench) {
   display: flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 8px;
+  padding: 3px 7px;
   color: #ffffff;
-  font-size: 12px;
+  font-size: 11.5px;
   border: 1px solid #4c6c8d;
   border-radius: var(--fl-radius);
   background: #28486b;
@@ -1731,20 +1754,38 @@ body:has(.fluent-workbench) {
   }
 }
 
-@media (max-width: 680px) {
-  .fluent-topbar,
+@media (max-width: 1180px) {
+  .fluent-topbar {
+    flex-wrap: wrap;
+  }
+
+  .fluent-topbar-brand {
+    flex-basis: 100%;
+  }
+
+  .fluent-topbar-actions {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
   .fluent-titlebar {
     flex-wrap: wrap;
     padding: 7px 9px;
   }
 
-  .fluent-topbar-brand,
-  .fluent-topbar-brand nav,
-  .fluent-topbar-actions {
-    gap: 8px;
+  .fluent-topbar-brand {
     flex-wrap: wrap;
   }
 
+  .fluent-topbar-brand nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 680px) {
   .fluent-quick-search {
     flex-basis: 100%;
   }
@@ -2388,6 +2429,7 @@ body:has(.fluent-workbench) {
   }
 
   .fluent-topbar-brand {
+    flex: 0 0 auto;
     white-space: nowrap;
   }
 

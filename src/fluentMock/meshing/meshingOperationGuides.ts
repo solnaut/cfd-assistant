@@ -6,6 +6,21 @@ export const meshingOperationGuides: Record<
   string,
   FluentOperationGuide & { sourceUrl?: string }
 > = {
+  'meshing-size-field': {
+    coreConcept: '全局尺寸给出背景尺度，局部控制给指定面、边、辅助体或特征加密。',
+    steps: ['在 Global Sizing 核对最小尺寸、最大尺寸和增长率。', '在 Local Controls 选择作用范围及目标尺寸，再检查保存列表。'],
+    example: '对弯肘选 BOI 局部控制，查看教学网格中的加密区是否覆盖弯头。',
+  },
+  'meshing-prism-controls': {
+    coreConcept: '棱柱层的壁面首层厚度、法向分层及增长率取决于偏移方式和作用区域。',
+    steps: ['选择偏移方式并填写它使用的厚度或比例。', '在 Growth & Layers 核对层数，在体网格中检查目标壁面的分层。'],
+    example: '改变层数后，在 Growth & Layers 和 Add Boundary Layers 中回读同一个数值。',
+  },
+  'meshing-wrap-setup': {
+    coreConcept: '通过几何中的种子点确定要提取的区域，并用泄漏与特征设置控制包面。',
+    steps: ['把 Material Point 放在目标区域内。', '预览泄漏尺寸，再核对封盖和需要保留的特征边。'],
+    example: '在带缝的教学弯管中，更改种子点坐标后切到容错流程的 Identify Regions 回读该值。',
+  },
   'meshing-import-geometry': {
     coreConcept:
       '几何导入不仅决定三维实体与边界在 Fluent Meshing 中的尺度基准（毫米/米），还通过 Feature Angle（特征角）决定曲面如何自动切分为独立的边界面，以及 CAD 中的 Named Selections 能否直接映射为入口、出口和壁面。',

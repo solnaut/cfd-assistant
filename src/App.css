@@ -72,6 +72,26 @@
   background: var(--accent-soft);
 }
 
+@media (min-width: 1101px) {
+  .site-header {
+    width: min(1360px, calc(100% - 32px));
+    gap: 8px 12px;
+  }
+
+  .site-nav {
+    flex-wrap: nowrap;
+    justify-content: safe flex-end;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .site-nav a {
+    padding: 6px 8px;
+    font-size: .86rem;
+  }
+}
+
 main {
   flex: 1;
 }
@@ -4110,6 +4130,7 @@ main {
     font-size: .82rem;
     text-align: center;
     white-space: normal;
+    text-wrap: balance;
   }
 
   .site-search-trigger kbd {

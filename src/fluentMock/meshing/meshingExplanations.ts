@@ -4,6 +4,39 @@ import type {
 } from './meshingTypes'
 
 export const meshingExplanations: Record<string, MeshingExplanation> = {
+  'meshing-size-field': {
+    id: 'meshing-size-field',
+    title: '尺寸场与局部尺寸',
+    location: 'Surface Mesh / Workflow',
+    whatItIs: '统一编辑全局尺寸及按对象或特征限定作用范围的局部尺寸。',
+    recommendation: '先确认长度单位和作用范围，再生成面网格检查局部细化。',
+    whenToUse: '需要同时控制整体网格尺度和弯管、间隙等局部特征时。',
+    checkItems: ['最小尺寸与最大尺寸', '局部控制的命名与作用对象'],
+    commonMistakes: '在尺寸值相同的情况下忽略不同的长度单位。',
+    relatedControls: ['meshing-local-sizing', 'meshing-surface-mesh'],
+  },
+  'meshing-prism-controls': {
+    id: 'meshing-prism-controls',
+    title: '边界层与棱柱层控制',
+    location: 'Volume Mesh / Workflow',
+    whatItIs: '编辑棱柱层偏移方式、层数、增长及作用面。',
+    recommendation: '生成体网格后检查壁面附近的层连续性和狭窄间隙。',
+    whenToUse: '需要调整壁面法向分辨率或排查棱柱层碰撞时。',
+    checkItems: ['偏移方式', '层数与增长率', '选定壁面'],
+    commonMistakes: '更换偏移方式后沿用前一种方式对应的厚度参数。',
+    relatedControls: ['meshing-boundary-layers', 'meshing-volume-fill-with'],
+  },
+  'meshing-wrap-setup': {
+    id: 'meshing-wrap-setup',
+    title: '包面与容错设置',
+    location: 'Geometry / Workflow',
+    whatItIs: '配置区域种子点、泄漏阈值和特征捕捉选项。',
+    recommendation: '在容错流程中核对种子点位置，预览泄漏后检查包面结果。',
+    whenToUse: '含有小间隙或开口的几何需要进行区域提取时。',
+    checkItems: ['种子点所在区域', '物理开口与意外泄漏', '有意保留的尖锐边'],
+    commonMistakes: '用过大的泄漏阈值封闭应当保留的真实通道。',
+    relatedControls: ['ft-identify', 'ft-leakage'],
+  },
   'meshing-watertight-capping': {
     id: 'meshing-watertight-capping',
     title: '封盖流体区域',

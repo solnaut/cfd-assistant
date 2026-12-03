@@ -60,6 +60,9 @@ export type MeshingDialogId =
   | 'meshing-volume-check'
   | 'meshing-zone-manager'
   | 'meshing-preferences'
+  | 'meshing-size-field'
+  | 'meshing-prism-controls'
+  | 'meshing-wrap-setup'
 
 export interface MeshingRibbonCommand {
   id: string
@@ -137,4 +140,5 @@ export interface MeshingControlMeta {
   explanationId: string
   taskId?: MeshingTaskId
   ribbonTabId?: string
+  dialogId?: MeshingDialogId
 }

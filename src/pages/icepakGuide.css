@@ -1,0 +1,223 @@
+.icepak-workbench {
+  min-height: 100vh;
+  background: #eef3f5;
+  color: #354b57;
+}
+
+.icepak-header,
+.icepak-header nav,
+.icepak-header-tools,
+.icepak-intro,
+.icepak-progress,
+.icepak-figure-title,
+.icepak-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icepak-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 10px clamp(12px, 3vw, 40px);
+  border-bottom: 1px solid #bcced5;
+  background: #142d3a;
+  color: #ebf5f6;
+}
+
+.icepak-header nav { flex-wrap: wrap; gap: 6px 20px; }
+.icepak-header a { font-size: .86rem; text-decoration: none; }
+.icepak-header a:first-child { font-size: 1rem; font-weight: 750; }
+.icepak-header a:hover { text-decoration: underline; }
+.icepak-header :is(a, button):focus-visible { outline-color: #a5e2dc; }
+
+.icepak-header-tools > button {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid #688791;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.icepak-shell { max-width: 1550px; margin: auto; padding: 24px clamp(12px, 3vw, 40px) 36px; }
+.icepak-intro { justify-content: space-between; flex-wrap: wrap; margin-bottom: 18px; }
+.icepak-intro h1 { margin: 0 0 8px; font-size: clamp(1.75rem, 4vw, 2.65rem); line-height: 1.12; }
+.icepak-intro p { color: #335563; }
+.icepak-edition { display: grid; gap: 2px; font-size: .84rem; }
+.icepak-edition strong { color: #194853; }
+
+.icepak-layout {
+  display: grid;
+  grid-template-columns: minmax(185px, .75fr) minmax(0, 2.3fr) minmax(235px, .95fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.icepak-steps,
+.icepak-stage,
+.icepak-explanation {
+  min-width: 0;
+  padding: clamp(14px, 1.65vw, 24px);
+  border: 1px solid #ccdbe0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.icepak-progress { justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; }
+.icepak-progress strong { color: #1a3947; }
+.icepak-progress span { color: #42616e; font-size: .78rem; }
+.icepak-steps progress { display: block; width: 100%; height: 8px; margin-top: 9px; accent-color: #14796e; }
+.icepak-steps ol { display: grid; gap: 4px; margin: 15px 0; padding: 0; list-style: none; }
+
+.icepak-steps a {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  text-decoration: none;
+}
+
+.icepak-steps a:hover { background: #f0f7f7; }
+.icepak-steps a[aria-current] { border-color: #b8dbd6; background: #e6f4f1; color: #134b47; }
+.icepak-steps a strong { display: block; font-size: .88rem; line-height: 1.35; }
+.icepak-steps a small { display: block; font-size: .72rem; color: #4a6571; overflow-wrap: anywhere; }
+
+.icepak-step-number {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #e8f0f2;
+  color: #2d5562;
+  font: 700 .82rem var(--mono);
+}
+
+.icepak-steps a[aria-current] .icepak-step-number { background: #196b62; color: white; }
+.icepak-stage-title h2 { margin: 0 0 6px; outline: none; font-size: 1.35rem; }
+.icepak-stage-title p { margin-bottom: 15px; }
+
+.icepak-figure {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #23434e;
+  border-radius: 9px;
+  background: #102934;
+  color: #d3e6e9;
+}
+
+.icepak-figure-title { justify-content: space-between; flex-wrap: wrap; gap: 2px 10px; padding: 9px 12px; border-bottom: 1px solid #395865; }
+.icepak-figure-title strong { color: #effafb; font-size: .88rem; }
+.icepak-figure-title span, .icepak-figure figcaption { font-size: .75rem; }
+.icepak-figure figcaption { display: flex; gap: 5px 12px; flex-wrap: wrap; padding: 8px 12px; border-top: 1px solid #395865; }
+
+.icepak-cabinet {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2.25;
+  min-height: 140px;
+  max-height: 310px;
+  background-image: radial-gradient(#7296a34d 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.icepak-domain {
+  position: relative;
+  width: 70%;
+  height: 72%;
+  border: 2px solid #a9c7d0;
+  border-radius: 3px;
+  background: #173642b8;
+}
+
+.icepak-domain[data-added='false'] { border-style: dashed; border-color: #7e9ca6; }
+.icepak-domain [data-added='false'] { opacity: .55; border: 1px dashed #a9c7d0; background: transparent; }
+.icepak-domain > div { position: absolute; }
+.icepak-block { display: grid; inset: 70% 30% 0; place-items: center; background: repeating-linear-gradient(135deg, #3d5762 0 5px, #344d58 5px 10px); color: #edf3f4; }
+.icepak-block span { z-index: 2; font-size: .72rem; }
+.icepak-boards { inset: 18.75% 30% auto; height: calc(18.75% + clamp(4px, 1vw, 8px)); display: flex; flex-direction: column; justify-content: space-between; }
+.icepak-boards span { height: clamp(4px, 1vw, 8px); border-radius: 2px; background: #72d4bd; }
+.icepak-boards[data-added='false'] span { background: transparent; border: 1px dashed #9daeb5; }
+.icepak-fan, .icepak-grille { top: 17.5%; width: 7px; height: 35%; border-radius: 2px; }
+.icepak-fan { left: -4px; background: #6be0f2; }
+.icepak-grille { top: 10%; right: -4px; height: 40%; background: repeating-linear-gradient(#d3e8ea 0 4px, #436a7b 4px 7px); }
+.icepak-fan span, .icepak-grille span { position: absolute; top: 28%; white-space: nowrap; font-size: .69rem; color: #edf6f8; }
+.icepak-fan span { right: calc(100% + 5px); }
+.icepak-grille span { left: calc(100% + 5px); }
+.icepak-axes { position: absolute; left: 6px; bottom: 4px; display: grid; gap: 0; font: .67rem var(--mono); color: #afcbd1; }
+
+.icepak-grid {
+  inset: 0;
+  background-image: linear-gradient(#a5dae04f 1px, transparent 1px), linear-gradient(90deg, #a5dae04f 1px, transparent 1px);
+  background-size: 13% 19%;
+  pointer-events: none;
+}
+
+.icepak-cabinet[data-mesh='normal'] .icepak-grid { background-size: 5% 8%; }
+.icepak-view-temperature .icepak-boards span { background: linear-gradient(90deg, #50bdeb, #6ce0c9 35%, #ffd166 70%, #f89152); }
+.icepak-view-temperature .icepak-boards span:nth-child(even) { background: linear-gradient(90deg, #50bdeb, #6ce0c9 50%, #ffd166 92%); }
+.icepak-legend { display: inline-flex; align-items: center; gap: 5px; }
+.icepak-legend i { width: 48px; height: 8px; border-radius: 2px; background: linear-gradient(90deg, #50bdeb, #6ce0c9, #ffd166, #f89152); }
+.icepak-vectors { inset: 12% 9% 44%; display: grid; align-content: space-between; grid-template-columns: 1fr 1fr; padding-inline: 3%; color: #f0c275; font: 750 clamp(.75rem, 1.6vw, 1.25rem)/1 var(--mono); }
+.icepak-vectors span:nth-child(even) { justify-self: end; }
+.icepak-vectors span:last-child { transform: translate(18%, 25%) rotate(18deg); }
+
+.icepak-settings { margin-top: 16px; }
+.icepak-settings fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.icepak-settings legend { margin-bottom: 8px; padding: 0; color: #1a3947; font-weight: 700; }
+.icepak-field label { display: grid; gap: 5px; align-content: start; font-size: .88rem; }
+.icepak-field strong { color: #234454; }
+.icepak-field small { display: block; color: #4d6773; font-size: .76rem; }
+.icepak-field :is(input:not([type='checkbox']), select) { min-width: 0; width: 100%; min-height: 40px; padding: 6px 8px; border: 1px solid #a9c1ca; border-radius: 6px; background: #f8fbfc; color: #203c49; }
+.icepak-field .icepak-check { grid-template-columns: auto 1fr; align-items: center; gap: 9px; min-height: 52px; padding: 8px; border: 1px solid #c9dade; border-radius: 6px; cursor: pointer; }
+.icepak-field input[type='checkbox'] { width: 18px; height: 18px; margin: 0; accent-color: #146e64; }
+.icepak-field [aria-invalid='true'] { outline: 1px solid #ab3d30; }
+.icepak-error { margin-top: 5px; color: #933026; font-size: .8rem; }
+
+.icepak-actions { flex-wrap: wrap; justify-content: flex-end; margin-top: 14px; }
+.icepak-actions:empty { display: none; }
+.icepak-primary, .icepak-secondary, .icepak-view-switch button { min-height: 40px; padding: 6px 11px; border: 1px solid #aec4ca; border-radius: 6px; background: white; color: #204b59; font-size: .86rem; font-weight: 650; cursor: pointer; }
+.icepak-primary { border-color: #14665e; background: #14665e; color: white; }
+.icepak-primary:hover { background: #104f49; }
+.icepak-secondary:hover, .icepak-view-switch button:hover { background: #edf7f5; }
+.icepak-view-switch { display: flex; flex-wrap: wrap; gap: 7px; }
+.icepak-view-switch button[aria-pressed='true'] { border-color: #4b8b82; background: #e3f2ee; color: #144d45; }
+.icepak-success { color: #155d50; }
+.icepak-gate { margin-top: 14px; padding: 10px 12px; border: 1px solid #c8dce0; border-radius: 7px; background: #f1f8f9; font-size: .86rem; }
+.icepak-gate button { margin-top: 7px; }
+.icepak-case-values { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0; }
+.icepak-case-values dt { font-size: .77rem; }
+.icepak-case-values dd { margin: 0; color: #183a49; font-weight: 700; }
+
+.icepak-explanation { font-size: .91rem; }
+.icepak-explanation h2 { margin: 0 0 9px; font-size: 1.08rem; }
+.icepak-explanation h3 { margin: 12px 0 5px; color: #203f4d; font-size: .9rem; overflow-wrap: anywhere; }
+.icepak-menu-path { padding: 8px; border-radius: 6px; background: #eaf4f5; color: #22515f; font: .79rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.icepak-explanation ul { padding-left: 1.2em; }
+.icepak-explanation li + li { margin-top: 6px; }
+.icepak-sources { display: grid; gap: 5px; margin-top: 12px; padding-top: 9px; border-top: 1px solid #d8e4e6; color: #185c64; font-size: .82rem; }
+
+@media (max-width: 1000px) {
+  .icepak-layout { grid-template-columns: minmax(165px, .7fr) minmax(0, 2fr); }
+  .icepak-explanation { grid-column: 2; }
+}
+
+@media (max-width: 690px) {
+  .icepak-layout { grid-template-columns: minmax(0, 1fr); }
+  .icepak-explanation { grid-column: auto; }
+  .icepak-steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 9px 0; }
+  .icepak-header nav { column-gap: 12px; }
+  .icepak-header { gap: 6px; }
+}
+
+@media (max-width: 420px) {
+  .icepak-settings fieldset { grid-template-columns: minmax(0, 1fr); }
+  .icepak-fan span, .icepak-grille span { font-size: .6rem; }
+}

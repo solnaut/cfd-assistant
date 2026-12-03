@@ -1,5 +1,7 @@
 import type {
   MeshingControlMeta,
+  MeshingDialogId,
+  MeshingRibbonCommand,
   MeshingRibbonTab,
   MeshingTaskId,
   MeshingWorkflowStep,
@@ -138,6 +140,107 @@ export function taskForMode(taskId: MeshingTaskId, faultTolerant: boolean): Mesh
   return taskId
 }
 
+interface TabDef {
+  id: string
+  label: string
+}
+
+export const meshingDialogConfig: Record<MeshingDialogId, { title: string; subtitle: string; tabs: TabDef[] }> = {
+  'meshing-file-io': {
+    title: 'Read/Write Mesh',
+    subtitle: '读取上游 CAD/面网格文件，或导出前处理 `.msh.h5` / `.msh` 文件供存档与求解器读取。',
+    tabs: [
+      { id: 'read', label: 'Read' },
+      { id: 'write', label: 'Write' },
+      { id: 'cad-options', label: 'Import CAD Options' },
+    ],
+  },
+  'meshing-display-options': {
+    title: 'Display Options',
+    subtitle: '配置图形视口渲染模式、边界面高亮及体网格交互剖切平面位置。',
+    tabs: [
+      { id: 'viewport', label: 'Viewport' },
+      { id: 'cut-plane', label: 'Cut Plane' },
+      { id: 'coloring', label: 'Colors & Lighting' },
+    ],
+  },
+  'meshing-surface-diagnostics': {
+    title: 'Surface Mesh Diagnostics',
+    subtitle: '检查面网格偏斜率峰值，排查自由边、多重边及自交相面拓扑缺陷。',
+    tabs: [
+      { id: 'quality', label: 'Quality' },
+      { id: 'connectivity', label: 'Connectivity' },
+      { id: 'repair', label: 'Repair & Smooth' },
+    ],
+  },
+  'meshing-volume-check': {
+    title: 'Volume Mesh Check',
+    subtitle: '核验体网格单元数目、最小正交质量、最大长宽比与偏斜度并定位质量直方图。',
+    tabs: [
+      { id: 'summary', label: 'Summary' },
+      { id: 'metrics', label: 'Quality Metrics' },
+      { id: 'bl-audit', label: 'Boundary Layer Audit' },
+    ],
+  },
+  'meshing-zone-manager': {
+    title: 'Manage Zones',
+    subtitle: '批量管理面边界区域类型与体计算域类型（Fluid / Solid / Dead），并即时高亮视口。',
+    tabs: [
+      { id: 'boundaries', label: 'Boundary Zones' },
+      { id: 'regions', label: 'Cell Regions' },
+    ],
+  },
+  'meshing-preferences': {
+    title: 'Preferences',
+    subtitle: '切换 Fluent Meshing 界面主题、教学语言，以及并行网格进程数与自动质检开关。',
+    tabs: [
+      { id: 'appearance', label: 'Appearance' },
+      { id: 'engine', label: 'Meshing Engine' },
+      { id: 'graphics', label: 'Graphics & Selection' },
+      { id: 'workflow-defaults', label: 'Workflow Defaults' },
+    ],
+  },
+  'meshing-size-field': {
+    title: 'Size Field & Local Sizing',
+    subtitle: '设置全局尺寸、局部尺寸控制和教学尺寸场文件。',
+    tabs: [
+      { id: 'global-sizing', label: 'Global Sizing' },
+      { id: 'local-controls', label: 'Local Controls' },
+      { id: 'size-field-options', label: 'Size Field Options' },
+    ],
+  },
+  'meshing-prism-controls': {
+    title: 'Boundary Layer & Prism Controls',
+    subtitle: '设置棱柱层厚度、增长方式、作用范围及间隙处理。',
+    tabs: [
+      { id: 'offset-method', label: 'Offset Method' },
+      { id: 'growth-layers', label: 'Growth & Layers' },
+      { id: 'prism-advanced', label: 'Advanced Controls' },
+    ],
+  },
+  'meshing-wrap-setup': {
+    title: 'Wrap & Fault-Tolerant Setup',
+    subtitle: '配置容错流程的区域识别、泄漏控制和特征捕捉。',
+    tabs: [
+      { id: 'material-point', label: 'Material Point' },
+      { id: 'leakage-prevention', label: 'Leakage Prevention' },
+      { id: 'feature-capture', label: 'Feature Capture' },
+    ],
+  },
+}
+
+const settingsDialogIds = ['meshing-size-field', 'meshing-prism-controls', 'meshing-wrap-setup'] as const
+
+const settingsLocations = {
+  'meshing-size-field': { tab: 'm-tab-surface', group: 'Surface Mesh', zh: '尺寸场与局部尺寸' },
+  'meshing-prism-controls': { tab: 'm-tab-volume', group: 'Volume Mesh', zh: '边界层与棱柱层控制' },
+  'meshing-wrap-setup': { tab: 'm-tab-geometry', group: 'Geometry', zh: '包面与容错设置' },
+} as const
+
+function settingsCommand(dialogId: typeof settingsDialogIds[number], group: string): MeshingRibbonCommand {
+  return { id: dialogId + '-' + group.toLowerCase().replaceAll(' ', '-') + '-command', label: meshingDialogConfig[dialogId].title, group, dialogId, explanationId: dialogId }
+}
+
 export const meshingRibbonTabs: MeshingRibbonTab[] = [
   {
     id: 'm-tab-file',
@@ -222,6 +325,9 @@ export const meshingRibbonTabs: MeshingRibbonTab[] = [
         id: 'm-grp-wf-mesh',
         label: 'Mesh',
         commands: [
+          settingsCommand('meshing-size-field', 'Mesh'),
+          settingsCommand('meshing-prism-controls', 'Mesh'),
+          settingsCommand('meshing-wrap-setup', 'Mesh'),
           {
             id: 'meshing-ribbon-wf-sizing',
             label: 'Add Local Sizing',
@@ -262,6 +368,7 @@ export const meshingRibbonTabs: MeshingRibbonTab[] = [
         id: 'm-grp-geom-tools',
         label: 'Geometry',
         commands: [
+          settingsCommand('meshing-wrap-setup', 'Geometry'),
           {
             id: 'meshing-ribbon-geom-view',
             label: 'CAD Geometry',
@@ -296,6 +403,7 @@ export const meshingRibbonTabs: MeshingRibbonTab[] = [
         id: 'm-grp-surf-ops',
         label: 'Surface Mesh',
         commands: [
+          settingsCommand('meshing-size-field', 'Surface Mesh'),
           {
             id: 'meshing-ribbon-surf-sizing',
             label: 'Add Local Sizing',
@@ -336,6 +444,7 @@ export const meshingRibbonTabs: MeshingRibbonTab[] = [
         id: 'm-grp-vol-ops',
         label: 'Volume Mesh',
         commands: [
+          settingsCommand('meshing-prism-controls', 'Volume Mesh'),
           {
             id: 'meshing-ribbon-vol-bl',
             label: 'Add Boundary Layers',
@@ -511,6 +620,15 @@ export const meshingRibbonTabs: MeshingRibbonTab[] = [
 ]
 
 export const meshingControlCatalog: MeshingControlMeta[] = [
+  ...settingsDialogIds.map((id) => ({
+    id,
+    label: meshingDialogConfig[id].title,
+    labelZh: settingsLocations[id].zh,
+    location: 'Meshing > ' + settingsLocations[id].group,
+    explanationId: id,
+    ribbonTabId: settingsLocations[id].tab,
+    dialogId: id,
+  })),
   ...faultTolerantWorkflowSteps.filter((step) => step.id.startsWith('ft-')).map((step) => ({
     id: step.id,
     label: step.label,
@@ -529,7 +647,7 @@ export const meshingControlCatalog: MeshingControlMeta[] = [
   })),
   ...meshingRibbonTabs.flatMap((tab) =>
     tab.groups.flatMap((group) =>
-      group.commands.map((cmd) => ({
+      group.commands.filter((cmd) => !settingsDialogIds.some((id) => id === cmd.dialogId)).map((cmd) => ({
         id: cmd.id,
         label: cmd.label,
         labelZh: cmd.label,

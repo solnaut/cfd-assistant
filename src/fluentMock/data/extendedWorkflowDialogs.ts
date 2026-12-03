@@ -846,7 +846,7 @@ export function enhanceWorkflowDialogs(dialog: FluentMockDialog): FluentMockDial
             if (control.id === 'cell-zone-fluid-material') return {
               ...control, group: 'Zone Settings', visibleWhen: [when('multiphase-model-select', 'Off'), when('species-model-select', 'Off')],
             }
-            if (control.controlType === 'checkbox') return { ...control, group: 'Zone Settings' }
+            if (control.controlType === 'checkbox' && control.id !== 'cell-zone-fluid-frame-motion') return { ...control, group: 'Zone Settings' }
             return control
           }),
           dlgCtrl(dialog.id, 'Motion', {
@@ -965,7 +965,7 @@ export function enhanceWorkflowDialogs(dialog: FluentMockDialog): FluentMockDial
             ['frame-motion', 'Frame Motion', 'Reference Frame'],
             ['mesh-motion', 'Mesh Motion', 'Mesh Motion'],
           ] as const).flatMap(([suffix, label, group]) => [
-            dlgCtrl(dialog.id, 'Zone Settings', {
+            dlgCtrl(dialog.id, suffix === 'frame-motion' ? group : 'Zone Settings', {
               id: `cell-zone-solid-${suffix}`, label, module: 'Cell Zone Conditions', controlType: 'checkbox',
             }),
             dlgCtrl(dialog.id, group, {

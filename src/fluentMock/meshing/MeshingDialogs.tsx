@@ -1,11 +1,15 @@
 import { useState, type Dispatch } from 'react'
 import type { FluentLabel, FluentLanguage } from '../fluentLanguage'
+import { meshingDialogConfig } from './meshingData'
+import { MeshingSettingsFields } from './MeshingSettingsFields'
 import type { FluentMeshingAction, FluentMeshingState } from './meshingState'
 import type { MeshingBoundaryHighlight, MeshingDialogId, MeshingRegionRow, MeshingViewportTab } from './meshingTypes'
 
 interface MeshingDialogsProps {
   activeDialog: MeshingDialogId | null
   state: FluentMeshingState
+  faultSetup: FluentMeshingState['faultTolerant']
+  onUpdateFaultSetup: (patch: Extract<FluentMeshingAction, { type: 'UPDATE_FAULT_FORM' }>['patch']) => void
   dispatch: Dispatch<FluentMeshingAction>
   label: FluentLabel
   language: FluentLanguage
@@ -13,65 +17,6 @@ interface MeshingDialogsProps {
   onSetLanguage: (lang: FluentLanguage) => void
   onSetUiTheme: (theme: 'light' | 'dark') => void
   onClose: () => void
-}
-
-interface TabDef {
-  id: string
-  label: string
-}
-
-const dialogConfig: Record<MeshingDialogId, { title: string; subtitle: string; tabs: TabDef[] }> = {
-  'meshing-file-io': {
-    title: 'Read/Write Mesh',
-    subtitle: '读取上游 CAD/面网格文件，或导出前处理 `.msh.h5` / `.msh` 文件供存档与求解器读取。',
-    tabs: [
-      { id: 'read', label: 'Read' },
-      { id: 'write', label: 'Write' },
-    ],
-  },
-  'meshing-display-options': {
-    title: 'Display Options',
-    subtitle: '配置图形视口渲染模式、边界面高亮及体网格交互剖切平面位置。',
-    tabs: [
-      { id: 'viewport', label: 'Viewport' },
-      { id: 'cut-plane', label: 'Cut Plane' },
-      { id: 'coloring', label: 'Colors & Lighting' },
-    ],
-  },
-  'meshing-surface-diagnostics': {
-    title: 'Surface Mesh Diagnostics',
-    subtitle: '检查面网格偏斜率峰值，排查自由边、多重边及自交相面拓扑缺陷。',
-    tabs: [
-      { id: 'quality', label: 'Quality' },
-      { id: 'connectivity', label: 'Connectivity' },
-      { id: 'repair', label: 'Repair & Smooth' },
-    ],
-  },
-  'meshing-volume-check': {
-    title: 'Volume Mesh Check',
-    subtitle: '核验体网格单元数目、最小正交质量、最大长宽比与偏斜度并定位质量直方图。',
-    tabs: [
-      { id: 'summary', label: 'Summary' },
-      { id: 'metrics', label: 'Quality Metrics' },
-      { id: 'bl-audit', label: 'Boundary Layer Audit' },
-    ],
-  },
-  'meshing-zone-manager': {
-    title: 'Manage Zones',
-    subtitle: '批量管理面边界区域类型与体计算域类型（Fluid / Solid / Dead），并即时高亮视口。',
-    tabs: [
-      { id: 'boundaries', label: 'Boundary Zones' },
-      { id: 'regions', label: 'Cell Regions' },
-    ],
-  },
-  'meshing-preferences': {
-    title: 'Preferences',
-    subtitle: '切换 Fluent Meshing 界面主题、教学语言，以及并行网格进程数与自动质检开关。',
-    tabs: [
-      { id: 'appearance', label: 'Appearance' },
-      { id: 'engine', label: 'Meshing Engine' },
-    ],
-  },
 }
 
 export function MeshingDialogs(props: MeshingDialogsProps) {
@@ -90,6 +35,8 @@ export function MeshingDialogs(props: MeshingDialogsProps) {
 function MeshingDialogBody({
   dialogId,
   state,
+  faultSetup,
+  onUpdateFaultSetup,
   dispatch,
   label,
   language,
@@ -98,14 +45,14 @@ function MeshingDialogBody({
   onSetUiTheme,
   onClose,
 }: MeshingDialogsProps & { dialogId: MeshingDialogId }) {
-  const meta = dialogConfig[dialogId]
+  const meta = meshingDialogConfig[dialogId]
   const title = label(meta.title)
   const [activeTab, setActiveTab] = useState(meta.tabs[0].id)
 
   // File I/O local state
   const [readType, setReadType] = useState('Mesh File (.msh.h5)')
   const [readFile, setReadFile] = useState(state.importGeometry.fileName || 'mixing_elbow.scdoc')
-  const [scaleUnits, setScaleUnits] = useState(state.importGeometry.lengthUnit)
+  const scaleUnits = state.importGeometry.lengthUnit
   const [writeFormat, setWriteFormat] = useState('Mesh File (.msh.h5)')
   const [writeFile, setWriteFile] = useState('mixing_elbow_meshed.msh.h5')
   const [binaryFormat, setBinaryFormat] = useState(true)
@@ -115,7 +62,7 @@ function MeshingDialogBody({
   const [shadedFaces, setShadedFaces] = useState(true)
   const [planeOrientation, setPlaneOrientation] = useState('Z-Normal')
   const [colorBy, setColorBy] = useState('Zone Type')
-  const [headlightOn, setHeadlightOn] = useState(true)
+  const headlightOn = state.dialogSettings.headlight
 
   // Surface diagnostics local state
   const [skewThreshold, setSkewThreshold] = useState('0.85')
@@ -307,7 +254,9 @@ function MeshingDialogBody({
           <button
             key={tab.id}
             type="button"
+            id={dialogId + '-tab-' + tab.id}
             role="tab"
+            aria-controls={dialogId + '-panel'}
             aria-selected={activeTab === tab.id}
             className={activeTab === tab.id ? 'active' : ''}
             onClick={() => setActiveTab(tab.id)}
@@ -317,8 +266,11 @@ function MeshingDialogBody({
         ))}
       </div>
 
-      <div className="fluent-dialog-body">
+      <div className="fluent-dialog-body" id={dialogId + '-panel'} role="tabpanel"
+        aria-labelledby={dialogId + '-tab-' + activeTab}>
         <p className="fluent-dialog-subtitle">{meta.subtitle}</p>
+        <MeshingSettingsFields key={activeTab} tab={activeTab} state={state} dispatch={dispatch}
+          faultSetup={faultSetup} onUpdateFaultSetup={onUpdateFaultSetup} />
 
         {dialogId === 'meshing-file-io' && activeTab === 'read' && (
           <div className="fluent-controls-stack">
@@ -336,7 +288,7 @@ function MeshingDialogBody({
             </div>
             <div className="fluent-field-row">
               <label htmlFor="m-io-scale-units">Scale Units</label>
-              <select id="m-io-scale-units" value={scaleUnits} onChange={(e) => setScaleUnits(e.target.value as 'mm' | 'm' | 'in')}>
+              <select id="m-io-scale-units" value={scaleUnits} onChange={(e) => dispatch({ type: 'UPDATE_IMPORT_GEOMETRY', patch: { lengthUnit: e.target.value as 'mm' | 'm' | 'in' } })}>
                 <option value="mm">mm</option>
                 <option value="m">m</option>
                 <option value="in">in</option>
@@ -454,7 +406,7 @@ function MeshingDialogBody({
               </select>
             </div>
             <label className="fluent-check-row">
-              <input type="checkbox" checked={headlightOn} onChange={(e) => setHeadlightOn(e.target.checked)} />
+              <input type="checkbox" checked={headlightOn} onChange={(e) => dispatch({ type: 'UPDATE_DIALOG_SETTINGS', patch: { headlight: e.target.checked } })} />
               <span>Headlight Illumination</span>
             </label>
           </div>
@@ -510,6 +462,7 @@ function MeshingDialogBody({
             <p className="fluent-inline-note">
               Min Orthogonal Quality: {state.volumeMesh.minOrthogonalQuality} | Max Aspect Ratio: {state.volumeMesh.maxAspectRatio} | Max Skewness: {state.volumeMesh.maxSkewness}
             </p>
+            <button type="button" className="fluent-primary-btn" onClick={handleCheckVolumeMesh}>Check Volume Mesh</button>
           </div>
         )}
 
@@ -692,11 +645,6 @@ function MeshingDialogBody({
         {dialogId === 'meshing-surface-diagnostics' && activeTab === 'repair' && (
           <button type="button" className="primary" onClick={handleSmoothSurface}>
             Smooth &amp; Stitch
-          </button>
-        )}
-        {dialogId === 'meshing-volume-check' && activeTab === 'summary' && (
-          <button type="button" className="primary" onClick={handleCheckVolumeMesh}>
-            Check Volume Mesh
           </button>
         )}
         {dialogId === 'meshing-volume-check' && activeTab === 'metrics' && (

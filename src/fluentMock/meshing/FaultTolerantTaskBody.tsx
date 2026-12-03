@@ -36,6 +36,13 @@ export function FaultTolerantTaskBody({ state, dispatch }: {
     case 'ft-describe':
       fields = (
         <>
+          <label className="fluent-field-row">
+            <span>Fluid extraction</span>
+            <select value={form.extraction} onChange={(event) => update({ extraction: event.target.value as typeof form.extraction })}>
+              <option value="internal">Internal</option>
+              <option value="external">External</option>
+            </select>
+          </label>
           <label className="fluent-choice-row">
             <input type="checkbox" checked={form.capOpenings} onChange={(event) => update({ capOpenings: event.target.checked })} />
             Enclose Fluid Regions (Capping)

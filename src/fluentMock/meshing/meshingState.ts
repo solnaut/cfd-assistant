@@ -30,7 +30,26 @@ export interface FluentMeshingState {
   selectionFilter: 'all' | 'faces' | 'zones' | 'regions'
   cutPlaneEnabled: boolean
   cutPlanePosition: number
+  dialogSettings: {
+    tessellationTolerance: string
+    edgeHighlight: boolean
+    headlight: boolean
+    antialiasing: boolean
+    autoSaveJournal: boolean
+    scope: 'all' | 'fluid' | 'solid'
+    autoCompute: boolean
+    stairStepping: boolean
+    gapFactor: string
+    collisionAvoidance: boolean
+    ignoreSelfProximity: boolean
+  }
   faultTolerant: {
+    extraction: 'internal' | 'external'
+    detectionAngle: string
+    captureEdges: boolean
+    captureSharpFeatures: boolean
+    recoveryAngle: string
+    refinement: string
     capOpenings: boolean
     closeLeaks: boolean
     capName: string
@@ -113,7 +132,7 @@ export interface FluentMeshingState {
     growthRate: string
     firstHeight: string
     aspectRatio: string
-    growOn: 'selected-labels' | 'only-walls' | 'all-zones'
+    growOn: 'selected-labels' | 'only-walls' | 'all-zones' | 'fluid-regions'
   }
   volumeMesh: {
     fillWith: 'poly-hexcore' | 'polyhedra' | 'tetrahedral' | 'hexcore'
@@ -142,6 +161,7 @@ export type FluentMeshingAction =
   | { type: 'RUN_FAULT_TASK'; taskId: 'ft-describe' | 'ft-capping' | 'ft-identify' | 'ft-leakage' }
   | { type: 'ADD_FAULT_CAP' }
   | { type: 'PREVIEW_LEAKAGES' }
+  | { type: 'UPDATE_DIALOG_SETTINGS'; patch: Partial<FluentMeshingState['dialogSettings']> }
   | { type: 'SET_VIEWPORT_TAB'; tab: MeshingViewportTab }
   | { type: 'SET_HIGHLIGHTED_ZONE'; zone: MeshingBoundaryHighlight }
   | { type: 'SET_SELECTION_FILTER'; filter: FluentMeshingState['selectionFilter'] }
@@ -158,6 +178,7 @@ export type FluentMeshingAction =
     }
   | { type: 'ADD_LOCAL_SIZING' }
   | { type: 'REMOVE_LOCAL_SIZING'; id: string }
+  | { type: 'IMPORT_SIZE_FIELD'; sizing: Partial<FluentMeshingState['surfaceMesh']>; options: Pick<FluentMeshingState['dialogSettings'], 'scope' | 'autoCompute'>; localSizings: MeshingLocalSizingItem[] }
   | {
       type: 'UPDATE_SURFACE_MESH_FORM'
       patch: Partial<FluentMeshingState['surfaceMesh']>
@@ -245,9 +266,14 @@ export function createMeshingSessions(
 
 export function meshingSessionsReducer(
   state: MeshingSessions,
-  action: FluentMeshingAction | { type: 'SET_WORKFLOW_MODE'; mode: MeshingWorkflowMode },
+  action: FluentMeshingAction | { type: 'SET_WORKFLOW_MODE'; mode: MeshingWorkflowMode }
+    | { type: 'UPDATE_WRAP_SETUP'; patch: Extract<FluentMeshingAction, { type: 'UPDATE_FAULT_FORM' }>['patch'] },
 ): MeshingSessions {
   if (action.type === 'SET_WORKFLOW_MODE') return { ...state, active: action.mode }
+  if (action.type === 'UPDATE_WRAP_SETUP') {
+    const faultTolerant = fluentMeshingReducer(state.sessions['fault-tolerant'], { type: 'UPDATE_FAULT_FORM', patch: action.patch })
+    return { ...state, sessions: { ...state.sessions, 'fault-tolerant': faultTolerant } }
+  }
   const active = action.type === 'SELECT_TASK' && action.taskId.startsWith('ft-') ? 'fault-tolerant' : state.active
   return {
     active,
@@ -279,7 +305,26 @@ export function createInitialMeshingState(
     selectionFilter: 'all',
     cutPlaneEnabled: true,
     cutPlanePosition: 50,
+    dialogSettings: {
+      tessellationTolerance: '0.01',
+      edgeHighlight: true,
+      headlight: true,
+      antialiasing: true,
+      autoSaveJournal: false,
+      scope: 'all',
+      autoCompute: true,
+      stairStepping: true,
+      gapFactor: '0.5',
+      collisionAvoidance: true,
+      ignoreSelfProximity: false,
+    },
     faultTolerant: {
+      extraction: 'internal',
+      detectionAngle: '40',
+      captureEdges: true,
+      captureSharpFeatures: true,
+      recoveryAngle: '30',
+      refinement: '1',
       capOpenings: true,
       closeLeaks: true,
       capName: 'inlet-cap',
@@ -622,6 +667,17 @@ export function fluentMeshingReducer(
       return state
     }
 
+    case 'IMPORT_SIZE_FIELD':
+      return {
+        ...state,
+        surfaceMesh: { ...state.surfaceMesh, ...action.sizing },
+        dialogSettings: { ...state.dialogSettings, ...action.options },
+        localSizings: action.localSizings,
+      }
+
+    case 'UPDATE_DIALOG_SETTINGS':
+      return { ...state, dialogSettings: { ...state.dialogSettings, ...action.patch } }
+
     case 'UPDATE_FAULT_FORM':
       if (!isFaultTolerant) return state
       return {
@@ -678,7 +734,7 @@ export function fluentMeshingReducer(
         skippedTasks.push(...conditional.filter(([, enabled]) => !enabled).map(([id]) => id))
         next = { ...state, skippedTasks }
         boundaries = boundaries.filter((row) => !row.id.startsWith('mz-cap-'))
-        text = `Internal flow: capping ${form.capOpenings ? 'enabled' : 'skipped'}, leakage closing ${form.closeLeaks ? 'enabled' : 'skipped'}.`
+        text = `${form.extraction === 'internal' ? 'Internal' : 'External'} flow: capping ${form.capOpenings ? 'enabled' : 'skipped'}, leakage closing ${form.closeLeaks ? 'enabled' : 'skipped'}.`
       } else if (taskId === 'ft-capping') {
         if (!hasCompleted('ft-describe')) return warn('Describe Geometry and Flow first.', 'ft-describe')
         if (!form.caps.length) return warn('Add at least one cap before updating the capping task.')
