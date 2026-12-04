@@ -1,7 +1,7 @@
 {
   "name": "cfd-assistant",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Independent open-source CFD calculation, thermal-fluid learning, and Ansys Fluent interactive teaching workbench.",
   "license": "MIT",
   "homepage": "https://solnaut.github.io/cfd-assistant/",

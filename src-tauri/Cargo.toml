@@ -1,6 +1,6 @@
 [package]
 name = "cfd-assistant"
-version = "0.1.0"
+version = "0.1.1"
 description = "CFD Assistant - Independent CFD calculation, thermal-fluid learning, and interactive teaching workbench"
 authors = ["solnaut"]
 license = "MIT"
