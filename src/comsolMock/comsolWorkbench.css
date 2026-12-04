@@ -32,20 +32,24 @@
 .cs-workbench .cs-primary { color: #fff; border-color: #1b6666; background: #226c6d; font-weight: 600; }
 .cs-workbench .cs-primary:hover:not(:disabled) { color: #fff; background: #185558; }
 .cs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.cs-app-bar { min-height: 36px; background: #14253d; color: #e6eef8; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 12px; }
+.cs-app-bar { min-height: 36px; background: #142b38; color: #e6f2f6; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 12px; }
 .cs-app-bar nav, .cs-app-actions { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .cs-app-actions label { position: relative; flex-shrink: 0; }
-.cs-app-bar a { color: inherit; white-space: nowrap; padding: 4px 6px; border-radius: 5px; font-size: 12px; text-decoration: none; }
-.cs-app-bar a[aria-current="page"], .cs-app-bar a:hover { color: #fff; background: #2a465e; }
-.cs-app-bar button, .cs-app-bar select { background: #21374f; border-color: #466079; color: #e9f1f8; white-space: nowrap; font-size: 11px; }
-.cs-app-bar button:hover:not(:disabled), .cs-app-bar button[aria-pressed="true"] { background: #386172; color: white; border-color: #58808e; }
-.cs-title { min-height: 61px; display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; gap: 9px; background: #f7f9fc; border-bottom: 1px solid var(--cs-line); }
+.cs-app-bar a { color: #cde1ea; white-space: nowrap; padding: 4px 8px; border-radius: 5px; font-size: 12px; text-decoration: none; }
+.cs-app-bar a:first-child { color: #8ee2d9; font-weight: 730; }
+.cs-app-bar a[aria-current="page"] { color: #fff; background: #23505e; box-shadow: inset 0 -2px #4fd1c5; }
+.cs-app-bar a:hover { color: #fff; background: #234959; }
+.cs-app-bar button, .cs-app-bar select { background: #214152; border-color: #3d6274; color: #eef9fb; white-space: nowrap; font-size: 11.5px; padding: 3px 8px; }
+.cs-app-bar select option { background: #142b38; color: #eef9fb; }
+.cs-app-bar button:hover:not(:disabled), .cs-app-bar select:hover { background: #2b5368; color: white; border-color: #5f8fa6; }
+.cs-app-bar button[aria-pressed="true"] { background: #10786c; color: white; border-color: #4ec7b8; }
+.cs-title { min-height: 46px; display: flex; justify-content: space-between; align-items: center; padding: 5px 14px; gap: 9px; background: #f7f9fc; border-bottom: 1px solid var(--cs-line); }
 .cs-brand, .cs-qat { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.cs-brand { gap: 11px; }
+.cs-brand { gap: 10px; }
 .cs-brand svg { flex-shrink: 0; }
-.cs-brand h1 { font-size: 19px; line-height: 1.2; letter-spacing: -.015em; }
+.cs-brand h1 { font-size: 16px; line-height: 1.2; letter-spacing: -.015em; }
 .cs-brand span { display: block; color: var(--cs-muted); font-size: 11px; overflow-wrap: anywhere; }
-.cs-qat button { display: grid; place-items: center; width: 30px; height: 29px; padding: 3px; }
+.cs-qat button { display: grid; place-items: center; width: 28px; height: 27px; padding: 3px; }
 .cs-run-pill { color: var(--cs-accent); }
 .cs-tabs, .cs-tabpanel { min-width: 0; }
 .cs-tablist { display: flex; gap: 4px; align-items: center; padding: 5px; overflow-x: auto; scrollbar-width: thin; }
@@ -55,12 +59,12 @@
 .cs-tabs-vertical > .cs-tablist { flex-direction: column; align-items: stretch; }
 .cs-tabs-vertical > .cs-tablist button { white-space: normal; text-align: start; }
 .cs-ribbon { background: #f3f7fb; border-bottom: 1px solid #c7d9e1; }
-.cs-ribbon .cs-tablist { padding: 5px 12px 3px; background: #edf3f8; }
-.cs-ribbon .cs-tablist button { padding: 5px 10px; font-weight: 600; }
-.cs-command-rail { min-height: 66px; display: flex; gap: 7px; padding: 4px 12px 6px; overflow-x: auto; scrollbar-width: thin; }
-.cs-command-group { flex-shrink: 0; border-inline-end: 1px solid var(--cs-line); padding-inline-end: 7px; display: flex; flex-direction: column; justify-content: space-between; }
-.cs-command-group > div { display: flex; gap: 4px; align-items: stretch; }
-.cs-command-group button { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 70px; width: auto; max-width: 98px; font-size: 10.5px; padding: 4px 6px; text-align: center; line-height: 1.15; overflow-wrap: anywhere; text-wrap: balance; }
+.cs-ribbon .cs-tablist { padding: 4px 12px 2px; background: #edf3f8; }
+.cs-ribbon .cs-tablist button { padding: 4px 9px; font-weight: 600; font-size: 11.5px; }
+.cs-command-rail { min-height: 62px; display: flex; gap: 5px; padding: 3px 10px 5px; overflow-x: auto; scrollbar-width: thin; }
+.cs-command-group { flex-shrink: 0; border-inline-end: 1px solid var(--cs-line); padding-inline-end: 5px; display: flex; flex-direction: column; justify-content: space-between; }
+.cs-command-group > div { display: flex; gap: 3px; align-items: stretch; }
+.cs-command-group button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 54px; width: auto; max-width: 82px; font-size: 10px; padding: 3px 4px; text-align: center; line-height: 1.12; overflow-wrap: anywhere; text-wrap: balance; }
 .cs-command-group button svg { flex: 0 0 19px; }
 .cs-command-group button small { display: block; font-size: 10px; color: var(--cs-muted); }
 .cs-command-caption { font-size: 10px; color: var(--cs-muted); padding: 2px 3px 0; }

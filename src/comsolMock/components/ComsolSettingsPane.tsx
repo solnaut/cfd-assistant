@@ -101,6 +101,29 @@ export function ComsolSettingsPane({ node, model, more, binding, update, editPar
         {id === 'multiphysics' && <button onClick={() => execute('multiphysics', 'Add Multiphysics')}>Add Multiphysics</button>}
       </div>
       <ComsolSection name="Label"><ComsolFields binding={binding} prefix={id} specs={fields(['label', 'Node label', node.label])} /></ComsolSection>
+      {id === 'model' && <>
+        <ComsolSection name="Unit System">
+          <ComsolFields binding={binding} prefix="root" specs={fields(
+            ['unitSystem', 'Unit system', 'SI', ['SI', 'CGS', 'Engineering', 'None']],
+            ['angleUnit', 'Angular unit', 'rad', ['rad', 'deg']],
+          )} />
+        </ComsolSection>
+        <ComsolSection name="Model Overview">
+          <dl className="cs-stat-list">
+            <div><dt>Space Dimension</dt><dd>{model.dimension}</dd></div>
+            <div><dt>Physics Interfaces</dt><dd>{model.physics.length} active</dd></div>
+            <div><dt>Multiphysics Couplings</dt><dd>{model.couplings.length} active</dd></div>
+            <div><dt>Active Study</dt><dd>{model.study}</dd></div>
+            <div><dt>Mesh Status</dt><dd>{model.meshBuilt ? 'Built (' + model.size + ')' : 'Pending Build'}</dd></div>
+          </dl>
+        </ComsolSection>
+        <ComsolSection name="Presentation & Metadata" open={false}>
+          <ComsolFields binding={binding} prefix="root" specs={fields(
+            ['version', 'Teaching Edition', 'COMSOL 6.3'],
+            ['description', 'Description', 'Copper busbar electro-thermal Joule heating benchmark'],
+          )} />
+        </ComsolSection>
+      </>}
       {id === 'parameters' && <ComsolSection name="Parameter Table">
         <table className="cs-table"><thead><tr><th>Name</th><th>Value</th><th>Unit</th></tr></thead><tbody>
           {parameterKeys.map((key) => {

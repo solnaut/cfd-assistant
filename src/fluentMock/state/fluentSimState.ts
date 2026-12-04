@@ -776,7 +776,7 @@ export function fluentSimReducer(
         ...appendLogs(state, [
           {
             kind: 'success',
-            text: `[Switch to Solution] Received ${h.meshType} mesh from Fluent Meshing: ${h.cellCount.toLocaleString()} cells, ${h.boundaryLayers} prism layers, Min Ortho Quality = ${h.minOrthogonalQuality}.`,
+            text: `[Switch to Solution] Received ${h.meshType} mesh from ${h.source === 'ansys-meshing' ? 'Ansys Meshing teaching workbench' : 'Fluent Meshing'}: ${h.cellCount.toLocaleString()} cells, ${h.boundaryLayers} prism layers, Min Ortho Quality = ${h.minOrthogonalQuality}.`,
           },
           {
             kind: 'output',

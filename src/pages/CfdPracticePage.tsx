@@ -3,6 +3,17 @@ import { Link, useSearchParams } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
 import { cfdSelectionSources, diagnosisPaths, fluentControlLink, getModelRecommendations, initialSelection, selectionQuestions,
   type PracticeAction, type SelectionAnswers } from '../knowledge/cfdPractice'
+import { buildSimulationChecklistJson, buildSimulationChecklistMarkdown, readCfdWorkbenchSync } from '../utils/cfdWorkbenchSync'
+
+function downloadTextFile(filename: string, content: string, mime: string) {
+  const blob = new Blob([content], { type: mime })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = filename
+  anchor.click()
+  URL.revokeObjectURL(url)
+}
 
 function ActionLinks({ action }: { action: PracticeAction }) {
   return (
@@ -15,7 +26,35 @@ function ActionLinks({ action }: { action: PracticeAction }) {
 
 function SelectionGuide() {
   const [answers, setAnswers] = useState(initialSelection)
+  const [exportNote, setExportNote] = useState<string | null>(null)
   const recommendations = getModelRecommendations(answers)
+
+  function buildNotes() {
+    const conditionLines = selectionQuestions.map(({ id, label, choices }) => {
+      const choice = choices.find((item) => item.id === answers[id])
+      return `${label}: ${choice?.label ?? answers[id]}`
+    })
+    const recLines = recommendations.map((item, idx) => `${idx + 1}. ${item.title} — ${item.detail}`)
+    return [...conditionLines, '', '候选基线设置：', ...recLines].join('\n')
+  }
+
+  function exportChecklist(kind: 'md' | 'json') {
+    const payload = {
+      project: 'CFD 实战选型基线',
+      caseName: `${answers.time}-${answers.turbulence}-${answers.phases}`,
+      notes: buildNotes(),
+      synced: readCfdWorkbenchSync(),
+      parameterSource: 'workbench' as const,
+    }
+    if (kind === 'md') {
+      downloadTextFile('cfd-practice-checklist.md', buildSimulationChecklistMarkdown(payload), 'text/markdown;charset=utf-8')
+      setExportNote('已导出 Markdown 仿真核查单（含当前选型与已同步参数）。')
+    } else {
+      downloadTextFile('cfd-practice-checklist.json', buildSimulationChecklistJson(payload), 'application/json;charset=utf-8')
+      setExportNote('已导出 JSON 仿真核查单（含当前选型与已同步参数）。')
+    }
+  }
+
   return (
     <div className="engineering-columns">
       <section className="engineering-panel" aria-labelledby="cfd-case-conditions">
@@ -32,6 +71,14 @@ function SelectionGuide() {
               </select>
             </label>
           ))}
+        </div>
+        <div className="sync-handoff-bar" aria-label="仿真核查单导出">
+          <div className="sync-handoff-actions">
+            <button type="button" className="button-link button-link-small" onClick={() => exportChecklist('md')}>导出核查单 (.md)</button>
+            <button type="button" className="ghost-button button-link-small" onClick={() => exportChecklist('json')}>导出 JSON</button>
+            <Link className="ghost-button button-link-small" to="/cfd-toolkit?tab=checklist">工程工具箱深化 ↗</Link>
+          </div>
+          {exportNote ? <p className="sync-handoff-note" role="status">{exportNote}</p> : null}
         </div>
       </section>
       <section className="engineering-panel" aria-labelledby="cfd-settings">

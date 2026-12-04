@@ -32,12 +32,13 @@ import type {
   CalculatorFormulaDefinition,
   CalculatorInputDefinition,
 } from '../models/calculator'
-import { convertValue, getUnits } from '../units/conversions'
+import { convertValue, getUnits, toBaseValue } from '../units/conversions'
 import {
   formatVariableSymbol,
   formatVariableUnit,
 } from '../utils/engineeringDisplay'
 import { copyToClipboard } from '../utils/clipboard'
+import { writeCfdWorkbenchSync } from '../utils/cfdWorkbenchSync'
 
 interface FieldState {
   value: string
@@ -407,6 +408,7 @@ function CalculatorDetailContent({
             <ResultView
               calculator={calculator}
               copyText={copyText}
+              formState={formState}
               modeId={activeMode?.id}
               result={result}
             />
@@ -630,12 +632,63 @@ function FormulaEntryList({
 interface ResultViewProps {
   calculator: CalculatorDefinition
   copyText: (text: string, key?: string) => Promise<void>
+  formState: FormState
   modeId?: string
   result: CalculationResult
 }
 
-function ResultView({ calculator, copyText, modeId, result }: ResultViewProps) {
+function ResultView({ calculator, copyText, formState, modeId, result }: ResultViewProps) {
   const resultText = createResultText(calculator, result)
+  const [syncNotice, setSyncNotice] = useState<string | null>(null)
+
+  function handleSyncBoundaryLayer() {
+    const plan = result.boundaryLayerPlan
+    if (!plan) return
+    const targetYPlusRaw = Number(formState['target-y-plus']?.value)
+    const ok = writeCfdWorkbenchSync({
+      boundaryLayer: {
+        targetYPlus: Number.isFinite(targetYPlusRaw) && targetYPlusRaw > 0 ? targetYPlusRaw : undefined,
+        firstLayerMm: Number((plan.firstLayerHeight * 1000).toPrecision(5)),
+        layers: plan.layerCount,
+        growthRate: plan.growthRate,
+        totalThicknessMm: Number((plan.actualTotalThickness * 1000).toPrecision(5)),
+      },
+    })
+    setSyncNotice(ok ? '已同步边界层参数，可直接前往网格工作台或工程工具箱应用。' : '当前浏览器不支持本地参数同步。')
+  }
+
+  function handleSyncInletTurbulence() {
+    const outputMap = new Map(result.outputs.map((item) => [item.id, item.value]))
+    const speedField = formState.speed
+    const intensityRaw = Number(formState.intensity?.value)
+    const diamField = formState.diameter
+    const speedRaw = Number(speedField?.value)
+    const velocity = Number.isFinite(speedRaw)
+      ? toBaseValue(speedRaw, speedField?.unitId ?? 'm/s', 'velocity')
+      : Number.NaN
+    const diamRaw = Number(diamField?.value)
+    const hydraulicDiameterM = modeId === 'diameter' && Number.isFinite(diamRaw) && diamRaw > 0
+      ? toBaseValue(diamRaw, diamField?.unitId ?? 'm', 'length')
+      : undefined
+    const k = outputMap.get('k')
+    const omega = outputMap.get('omega')
+    const viscosityRatio = outputMap.get('viscosityRatio')
+    if (k === undefined || omega === undefined || viscosityRatio === undefined) return
+    const ok = writeCfdWorkbenchSync({
+      inletTurbulence: {
+        velocity: Number(velocity.toPrecision(5)),
+        intensityPct: intensityRaw,
+        hydraulicDiameterM: hydraulicDiameterM ? Number(hydraulicDiameterM.toPrecision(5)) : undefined,
+        k: Number(k.toPrecision(5)),
+        omega: Number(omega.toPrecision(5)),
+        viscosityRatio: Number(viscosityRatio.toPrecision(5)),
+      },
+    })
+    setSyncNotice(ok ? '已同步入口湍流参数，可前往工程工具箱生成核查单或对照求解工作台填参。' : '当前浏览器不支持本地参数同步。')
+  }
+
+  const canSyncMesh = Boolean(result.boundaryLayerPlan)
+  const canSyncInlet = calculator.id === 'inlet-turbulence'
 
   return (
     <div className="calculation-result">
@@ -671,6 +724,27 @@ function ResultView({ calculator, copyText, modeId, result }: ResultViewProps) {
           copyText={copyText}
           plan={result.boundaryLayerPlan}
         />
+      ) : null}
+
+      {(canSyncMesh || canSyncInlet) ? (
+        <div className="sync-handoff-bar" aria-label="跨模块参数同步">
+          <div className="sync-handoff-actions">
+            {canSyncMesh ? (
+              <button className="button-link button-link-small" onClick={handleSyncBoundaryLayer} type="button">
+                同步边界层参数至工作台
+              </button>
+            ) : null}
+            {canSyncInlet ? (
+              <button className="button-link button-link-small" onClick={handleSyncInletTurbulence} type="button">
+                同步入口湍流参数至工作台
+              </button>
+            ) : null}
+            {canSyncMesh ? <Link className="ghost-button button-link-small" to="/ansys-meshing">打开 Ansys Meshing ↗</Link> : null}
+            {canSyncInlet ? <Link className="ghost-button button-link-small" to="/fluent-guide">打开 Fluent Solution ↗</Link> : null}
+            <Link className="ghost-button button-link-small" to="/cfd-toolkit?tab=checklist">打开核查单 ↗</Link>
+          </div>
+          {syncNotice ? <p className="sync-handoff-note" role="status">{syncNotice}</p> : null}
+        </div>
       ) : null}
 
       <div className="copy-row">

@@ -1,0 +1,59 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "CFD Assistant",
+  "version": "0.1.0",
+  "identifier": "com.solnaut.cfdassistant",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build:native"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "CFD Assistant",
+        "width": 1360,
+        "height": 860,
+        "minWidth": 360,
+        "minHeight": 540,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "msi"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "createUpdaterArtifacts": true,
+    "useLocalToolsDir": true,
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDk1M0E1N0I5NkE5RjM3QjIKUldTeU41OXF1VmM2bFRaT2o5MFhWT2dBQzFEZHFYaFlJUUxkR3dzWFQvQmdDblNzQXZsTlRmdXQK",
+      "endpoints": [
+        "https://github.com/solnaut/cfd-assistant/releases/latest/download/latest.json",
+        "https://gh-proxy.com/https://github.com/solnaut/cfd-assistant/releases/latest/download/latest-ghproxy.json",
+        "https://cors.isteed.cc/https://github.com/solnaut/cfd-assistant/releases/latest/download/latest-isteed.json"
+      ]
+    }
+  }
+}

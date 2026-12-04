@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { WorkbenchSwitcher } from '../../components/WorkbenchSwitcher'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { MobileFullscreenButton } from '../../components/MobileFullscreenButton'
 import { FluentIcon } from '../FluentIcons'
@@ -431,28 +432,7 @@ export default function FluentMeshingWorkbench() {
     >
       <header className="fluent-topbar">
         <div className="fluent-topbar-brand">
-          <Link to="/">CFD Assistant</Link>
-          <nav aria-label="站内导航" lang="zh-CN">
-            <Link to="/">功能首页</Link>
-            <Link to="/fluent-launcher">Fluent Launcher</Link>
-            <Link to="/icepak-guide">Icepak 电子散热</Link>
-            <Link to="/comsol-guide">COMSOL 多物理场</Link>
-            <Link to="/calculators">参数计算</Link>
-            <Link to="/formulas">CFD 公式库</Link>
-            <Link to="/cfd-practice">实战向导</Link>
-            <Link to="/thermal-lab">热工实验</Link>
-            <Link to="/knowledge">热流体工程图解</Link>
-          </nav>
-          <div className="fluent-mode-switcher" role="group" aria-label="Fluent 模式切换">
-            <span className="fluent-mode-pill active">Meshing</span>
-            <button
-              type="button"
-              className="fluent-mode-pill"
-              onClick={handleSwitchToSolution}
-            >
-              Solution
-            </button>
-          </div>
+          <WorkbenchSwitcher />
         </div>
 
         <div className="fluent-topbar-actions" lang="zh-CN">

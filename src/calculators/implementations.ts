@@ -10,7 +10,10 @@ import {
   createBoundaryLayerPlan,
   type BoundaryLayerPlan,
 } from './boundaryLayerPlan'
-import { gridConvergence, inletTurbulence } from './cfdEngineering'
+import {
+  compressibleIsentropicFlow, fanOperatingPoint, gridConvergence, inletTurbulence,
+  meshComputeResource, porousMediaCoefficients, radiationOpticalThickness, thermalCoolingFlow,
+} from './cfdEngineering'
 
 export interface CalculatorInputValue {
   value: number | string
@@ -56,6 +59,13 @@ const implementations: Record<CalculatorImplementationId, CalculatorImplementati
   'cfl-time-step': calculateCflTimeStep,
   'conduction-heat-transfer': calculateConductionHeatTransfer,
   'convective-heat-transfer': calculateConvectiveHeatTransfer,
+  'compressible-isentropic-flow': (i, d) => engineeringResult(d, compressibleIsentropicFlow(
+    Number(i.gamma), Number(i.R), Number(i.T0), Number(i.P0), Number(i.M))),
+  'fan-operating-point': (i, d) => {
+    const fan = fanOperatingPoint(Number(i.dpMax), Number(i.qMax), Number(i.kSys),
+      i.midRatio === undefined ? undefined : Number(i.midRatio), Number(i.area))
+    return engineeringResult(d, { ...fan, flowHourly: fan.flow })
+  },
   'fourier-number': calculateFourier,
   'grashof-number': calculateGrashof,
   'grid-convergence-gci': calculateGridConvergence,
@@ -66,16 +76,29 @@ const implementations: Record<CalculatorImplementationId, CalculatorImplementati
   'laminar-pipe-pressure-drop': calculateLaminarPipePressureDrop,
   'mass-flow-rate': calculateMassFlowRate,
   'mean-velocity': calculateMeanVelocity,
+  'mesh-compute-resource': (i, d) => engineeringResult(d, meshComputeResource(
+    Number(i.cellsM), String(i.coupling), String(i.complexity), Number(i.cellsPerCoreK))),
   'nusselt-number': calculateNusselt,
   'mach-number': calculateMach,
   'peclet-number': calculatePeclet,
   'pipe-pressure-drop': calculatePipePressureDrop,
+  'porous-media-coefficients': (i, d) => engineeringResult(d, porousMediaCoefficients(
+    [1, 2, 3].map(n => [Number(i['v' + n]), Number(i['dp' + n])]), Number(i.L), Number(i.rho), Number(i.mu))),
   'prandtl-number': calculatePrandtl,
   'rayleigh-number': calculateRayleigh,
+  'radiation-optical-thickness': (i, d) => {
+    const radiation = radiationOpticalThickness(Number(i.a), Number(i.sigmaS), Number(i.L))
+    return engineeringResult(d, radiation, [radiation.recommendation])
+  },
   'reynolds-number': calculateReynolds,
   'rotating-time-step': calculateRotatingTimeStep,
   'temperature-rise': calculateTemperatureRise,
   'thermal-resistance': calculateThermalResistance,
+  'thermal-cooling-flow': (i, d) => {
+    const cooling = thermalCoolingFlow(Number(i.Q), Number(i.dT), Number(i.rho), Number(i.cp), Number(i.L), Number(i.u), Number(i.beta), Number(i.g))
+    return engineeringResult(d, { ...cooling, volumeHourly: cooling.volumeFlow, volumeLitres: cooling.volumeFlow, volumeCfm: cooling.volumeFlow },
+      [cooling.regime])
+  },
   'total-time-steps': calculateTotalTimeSteps,
   'y-plus-first-layer-height': calculateYPlusFirstLayerHeight,
 }
@@ -974,6 +997,18 @@ function calculateGridConvergence(inputs: BaseInputs, definition: CalculatorDefi
     intermediates: [item('r21', '细/中网格细化比 r₂₁', results.ratio21), item('r32', '中/粗网格细化比 r₃₂', results.ratio32),
       item('error', '细/中网格相对差 (%)', results.approximateError)],
     summary: definition.notes ?? [],
+  }
+}
+
+function engineeringResult(definition: CalculatorDefinition, values: Record<string, number | string | null>, guidance: string[] = []): CalculationResult {
+  return {
+    outputs: definition.outputs.map(({ id, label, unitCategory, defaultUnit }) => {
+      const value = values[id]
+      if (typeof value === 'number') return item(id, label, value, unitCategory, defaultUnit)
+      return { id, label, text: value ?? (id === 'permeability' ? '无有限值（黏性阻力为零）' : '未定义') }
+    }),
+    intermediates: [],
+    summary: [...guidance, ...definition.notes ?? []],
   }
 }
 

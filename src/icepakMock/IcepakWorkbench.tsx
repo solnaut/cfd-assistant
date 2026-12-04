@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useState } from 'react'
+import { WorkbenchSwitcher } from '../components/WorkbenchSwitcher'
 import { Link, useSearchParams } from 'react-router-dom'
 import { MobileFullscreenButton } from '../components/MobileFullscreenButton'
 import { MobileWorkbenchPanes, type MobileWorkbenchPane } from '../fluentMock/components/MobileWorkbenchPanes'
@@ -422,7 +423,7 @@ export default function IcepakWorkbench() {
 
   return <div className="ip-workbench" data-mobile={mobile} data-inspector={help ? wide ? 'wide' : 'open' : 'closed'} data-manager={state.display.manager}>
     <header className="ip-header">
-      <nav aria-label="学习工作台切换"><Link to="/">CFD Assistant</Link><Link to="/fluent-meshing">Fluent Meshing</Link><Link to="/fluent-guide">Fluent Solution</Link><Link to="/icepak-guide" aria-current="page">Icepak 电子散热</Link><Link to="/comsol-guide">COMSOL 多物理场</Link></nav>
+      <WorkbenchSwitcher />
       <div className="ip-header-controls">
         <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_GLOBAL_SEARCH_EVENT))}>搜索</button>
         <button type="button" onClick={() => setDeclaration(true)}>教学复刻声明</button>

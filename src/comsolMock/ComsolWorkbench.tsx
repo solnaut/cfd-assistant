@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { WorkbenchSwitcher } from '../components/WorkbenchSwitcher'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { MobileFullscreenButton } from '../components/MobileFullscreenButton'
 import { estimateBusbar, validBusbarParameters } from '../calculators/comsolBusbarEstimate'
@@ -28,8 +29,6 @@ const dialogs = new Set(['wizard', 'preferences', 'material', 'statistics', 'bui
   'couplings', 'selections', 'windows', 'measure', 'study-dialog', 'color', 'addons', 'import-json', 'import-cad', 'import-mesh', 'import-data'])
 const workTabs = ['graphics', 'tree', 'settings', 'explanation'] as const
 type WorkTab = typeof workTabs[number]
-const mainLinks = [['/', 'CFD Assistant'], ['/fluent-meshing', 'Fluent Meshing'], ['/fluent-guide', 'Fluent Solution'],
-  ['/icepak-guide', 'Icepak 电子散热'], ['/comsol-guide', 'COMSOL 多物理场']]
 
 function readPreferences(): ComsolModel['settings'] {
   try {
@@ -448,7 +447,7 @@ export function ComsolWorkbench() {
     if (event.key === 'F8') { event.preventDefault(); compute() }
   }}>
     <div className="cs-app-bar">
-      <nav aria-label="学习工作台切换">{mainLinks.map(([href, label]) => <Link key={href} to={href} aria-current={href === '/comsol-guide' ? 'page' : undefined}>{label}</Link>)}</nav>
+      <WorkbenchSwitcher />
       <div className="cs-app-actions">
         <button onClick={() => window.dispatchEvent(new Event(OPEN_GLOBAL_SEARCH_EVENT))}>全站搜索</button>
         <button onClick={() => showModal('declaration')}>教学复刻声明</button>

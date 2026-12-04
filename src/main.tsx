@@ -1,11 +1,21 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter, HashRouter } from 'react-router-dom'
 import 'katex/dist/katex.min.css'
 import './index.css'
 import App from './App.tsx'
+import { getAppRuntimePlatform, isNativeAppRuntime } from './utils/nativeRuntime'
 
-if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+const isNative = isNativeAppRuntime()
+
+if (typeof document !== 'undefined') {
+  const platform = getAppRuntimePlatform()
+  if (platform !== 'web') {
+    document.documentElement.classList.add('native-app', `native-${platform}`)
+  }
+}
+
+if (!isNative && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
   let refreshing = false
   navigator.serviceWorker.getRegistration?.().then((registration) => {
     registration?.update().catch(() => {
@@ -22,8 +32,14 @@ if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <App />
-    </BrowserRouter>
+    {isNative ? (
+      <HashRouter>
+        <App />
+      </HashRouter>
+    ) : (
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
+        <App />
+      </BrowserRouter>
+    )}
   </StrictMode>,
 )

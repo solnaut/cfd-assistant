@@ -1,0 +1,292 @@
+.app-updater-corner {
+  position: fixed;
+  z-index: 45;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.app-updater-pill,
+.app-updater-toast {
+  pointer-events: auto;
+}
+
+.app-updater-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid rgba(20, 95, 119, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(10px);
+  color: var(--text-muted, #64748b);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+}
+
+.app-updater-pill:hover,
+.app-updater-pill:focus-visible {
+  border-color: var(--accent, #145f77);
+  color: var(--accent-strong, #0d4658);
+  background: #ffffff;
+}
+
+.app-updater-pill.has-update {
+  border-color: rgba(15, 118, 110, 0.45);
+  background: #ecfdf5;
+  color: #0f766e;
+}
+
+.app-updater-pill:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+.app-updater-ver {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 11.5px;
+}
+
+.app-updater-sep {
+  opacity: 0.5;
+}
+
+.app-updater-toast {
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+}
+
+.app-updater-toast.is-info {
+  border: 1px solid rgba(20, 95, 119, 0.24);
+  background: #ffffff;
+  color: var(--text-strong, #16212b);
+}
+
+.app-updater-toast.is-warn {
+  border: 1px solid rgba(180, 83, 9, 0.28);
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.app-updater-backdrop {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: rgba(15, 23, 42, 0.46);
+  backdrop-filter: blur(4px);
+}
+
+.app-updater-card {
+  width: min(460px, 100%);
+  border: 1px solid var(--border, #dce4ea);
+  border-radius: 20px;
+  padding: 22px;
+  background: var(--surface, #ffffff);
+  color: var(--text-strong, #16212b);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+  display: grid;
+  gap: 16px;
+}
+
+.app-updater-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.app-updater-eyebrow {
+  margin: 0 0 4px;
+  color: var(--accent, #145f77);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.app-updater-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--text-strong, #16212b);
+}
+
+.app-updater-badge {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft, #e8f4f6);
+  color: var(--accent-strong, #0d4658);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.app-updater-notes {
+  border: 1px solid var(--border, #dce4ea);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: var(--surface-muted, #f1f5f8);
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.app-updater-notes-label {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted, #71808b);
+}
+
+.app-updater-notes p {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-strong, #16212b);
+}
+
+.app-updater-progress-box {
+  display: grid;
+  gap: 8px;
+}
+
+.app-updater-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--text, #53606a);
+}
+
+.app-updater-progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.app-updater-progress-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0f766e, #145f77);
+  transition: width 160ms ease;
+}
+
+.app-updater-progress-bar.is-indeterminate {
+  width: 40%;
+  animation: app-updater-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes app-updater-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.app-updater-error {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(185, 28, 28, 0.25);
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.app-updater-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-updater-android-actions {
+  display: grid;
+  gap: 12px;
+}
+
+.app-updater-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent, #145f77);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.app-updater-primary:hover:not(:disabled) {
+  background: var(--accent-strong, #0d4658);
+}
+
+.app-updater-primary:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.app-updater-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--border, #dce4ea);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--text-strong, #16212b);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.app-updater-secondary:hover:not(:disabled) {
+  background: var(--surface-muted, #f1f5f8);
+}
+
+.app-updater-link-btn {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--accent, #145f77);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  padding: 6px 8px;
+}
+
+.app-updater-mirror-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.app-updater-mirror-link {
+  font-size: 12.5px;
+  color: var(--accent, #145f77);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

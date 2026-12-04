@@ -4,10 +4,30 @@
 无需安装本地仿真软件，打开网页即可核对工况参数、换算物理单位、演练流体与热工循环，并在浏览器中交互练习 Fluent Meshing 与 Fluent Solution 设置逻辑。
 
 🌐 **在线体验（GitHub Pages，随发布自动更新）**：[https://solnaut.github.io/cfd-assistant/](https://solnaut.github.io/cfd-assistant/)  
+💻📱 **桌面版（Windows）与手机版（Android）下载**：[GitHub Releases 最新版](https://github.com/solnaut/cfd-assistant/releases/latest)  
 📦 **开源仓库**：[https://github.com/solnaut/cfd-assistant](https://github.com/solnaut/cfd-assistant) · [![License: MIT](https://img.shields.io/badge/License-MIT-0f766e.svg)](LICENSE)
 
 > [!IMPORTANT]
 > **独立声明与工程使用边界**：本项目是完全独立的第三方开源教学与工程辅助工具，**不是 Ansys 官方产品**。所有教学模拟器均基于自主 HTML/CSS 构建，不连接本地或云端求解器，不执行真实 CFD 数值仿真，也不包含 Ansys / Fluent 官方 Logo、界面截图或大段帮助文档复制。计算器提供的估算结果仅供前处理参考与课堂核对，正式工程仿真请结合网格无关性检验、基准算例及试验数据复核。
+
+---
+
+## 桌面版（Windows）与手机版（Android）下载与自动更新
+
+所有桌面与移动端安装包均内置完整前端资源与公式/教学数据，**安装后无需联网即可离线使用**，并内置版本检查与多线路更新能力：
+
+👉 **最新安装包统一发布页**：[https://github.com/solnaut/cfd-assistant/releases/latest](https://github.com/solnaut/cfd-assistant/releases/latest)
+
+| 平台 | 安装包文件 | 自动更新能力 |
+| :--- | :--- | :--- |
+| **Windows 桌面版（x64）** | `CFD-Assistant_<版本>_x64-setup.exe`（NSIS 推荐）或 `CFD-Assistant_<版本>_x64_en-US.msi`（WiX） | 基于 **Tauri v2** 构建，启动后静默检测更新并支持**一键下载安装并重启**；内置官方直连 + 双国内镜像自动兜底（`gh-proxy.com` / `cors.isteed.cc`）。 |
+| **Android 手机版（APK）** | `CFD-Assistant_<版本>_android-release.apk`（已签名对齐） | 基于 **Capacitor 9** 构建，启动后静默检测 `android-latest.json`（多线路自动探测），发现新版后自动优先提供当前可用线路一键下载 APK，并附带备用线路与发布页入口。 |
+
+- **手动检查更新**：原生客户端界面右下角提供低调的版本号与「检查更新」入口，不遮挡各仿真工作台工具栏与全站搜索栏；普通网页版与 GitHub Pages 完全不加载原生更新组件。
+- **项目内本机打包与一键发布命令**（需已配置本机 Tauri / Android 工具链与本地签名密钥）：
+  - `npm.cmd run build:desktop`：构建原生前端并打包 Windows NSIS `.exe`（含 `.sig` 签名）与 WiX `.msi` 至 `release/apps/`。
+  - `npm.cmd run build:android`：构建原生前端、同步 Capacitor Android 工程、执行 `assembleRelease` + `zipalign` + `apksigner` 签名验签并输出至 `release/apps/`。
+  - `npm.cmd run release:publish -- --version 0.2.0 --notes "更新说明"`：自动同步全仓库版本号与 Android `versionCode`，完成双端打包、生成 4 份更新清单（`latest.json`、`latest-ghproxy.json`、`latest-isteed.json`、`android-latest.json`）并一键发布到 GitHub Releases。
 
 ---
 
@@ -105,6 +125,9 @@ npm.cmd run dev
 | `npm.cmd run test` | 运行 Vitest 自动化测试套件（当前 14 个测试文件、410 项用例） |
 | `npm.cmd run typecheck` | 运行 TypeScript 类型检查（`tsc -b`） |
 | `npm.cmd run build` | 执行类型检查并构建生产静态包至 `dist/` |
+| `npm.cmd run build:desktop` | 构建 Windows 桌面端安装包（NSIS `.exe` + `.sig`、WiX `.msi`）至 `release/apps/` |
+| `npm.cmd run build:android` | 构建并签名验签 Android Release `.apk` 至 `release/apps/` |
+| `npm.cmd run release:publish` | 同步版本号、双端打包、生成 4 份更新清单并发布 GitHub Release |
 | `npm.cmd run screenshots` | 启动本地预览并通过无头浏览器自动刷新 `docs/screenshots/` 截图 |
 | `npm.cmd run deploy:pages` | 构建 GitHub Pages 产物并一键发布至 `gh-pages` 分支 |
 

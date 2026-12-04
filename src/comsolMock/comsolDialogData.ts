@@ -35,24 +35,91 @@ type FieldRow = [id: string, label: string, value: FieldSpec['value'], options?:
 export const fields = (...rows: FieldRow[]): FieldSpec[] => rows.map(([id, label, value, options]) => ({ id, label, value, options }))
 
 export const preferences: Record<typeof preferenceTabs[number], FieldSpec[]> = {
-  General: fields(['units', 'Default units', 'SI', ['SI', 'CGS', 'US customary']], ['startup', 'Show Model Wizard on startup', false]),
-  'User Interface': fields(['density', 'Workspace spacing', 'Comfortable', ['Comfortable', 'Compact']], ['tips', 'Show command tooltips', true]),
-  'Graphics and Plot Windows': fields(['light', 'Scene light', true], ['palette', 'Default color table', 'RainbowLight', ['RainbowLight', 'ThermalLight', 'Viridis', 'Plasma']]),
-  Files: fields(['filename', 'Default export name', 'busbar'], ['json', 'Format teaching JSON', true]),
-  'Multicore and Cluster': fields(['threads', 'Teaching log threads', 4], ['host', 'Execution preview', 'Local (demo)', ['Local (demo)', 'Cluster (demo)']]),
-  Results: fields(['digits', 'Table precision', '4', ['3', '4', '6']], ['plots', 'Open default plot after Compute', true]),
-  Geometry: fields(['internal', 'Keep interior boundaries by default', true], ['tolerance', 'Default relative repair tolerance', 0.000001]),
-  Mesh: fields(['size', 'Default element size', 'Normal', ['Fine', 'Normal', 'Coarse']], ['showmesh', 'Open mesh view after build', true]),
-  Security: fields(['import', 'Allow teaching model imports', true], ['confirm', 'Confirm replacing edited model', true]),
-  Updates: fields(['stream', 'Release notes channel', 'Stable', ['Stable', 'Preview']], ['notes', 'Show local release notes', false]),
+  General: fields(
+    ['units', 'Default units', 'SI', ['SI', 'CGS', 'US customary']],
+    ['startup', 'Show Model Wizard on startup', false],
+    ['autosave', 'Save recovery files', true],
+    ['langSync', 'Keep English symbol labels', true],
+  ),
+  'User Interface': fields(
+    ['density', 'Workspace spacing', 'Comfortable', ['Comfortable', 'Compact']],
+    ['tips', 'Show command tooltips', true],
+    ['showEqPreview', 'Show equation preview in Settings', true],
+    ['ribbonCollapse', 'Auto-switch contextual ribbon tabs', true],
+  ),
+  'Graphics and Plot Windows': fields(
+    ['light', 'Scene light', true],
+    ['palette', 'Default color table', 'RainbowLight', ['RainbowLight', 'ThermalLight', 'Viridis', 'Plasma']],
+    ['antialias', 'Viewport antialiasing', true],
+    ['wireOverlay', 'Show wireframe edges on surface plot', false],
+  ),
+  Files: fields(
+    ['filename', 'Default export name', 'busbar'],
+    ['json', 'Format teaching JSON', true],
+    ['includeMeta', 'Include solver metadata in export', true],
+  ),
+  'Multicore and Cluster': fields(
+    ['threads', 'Teaching log threads', 4],
+    ['host', 'Execution preview', 'Local (demo)', ['Local (demo)', 'Cluster (demo)']],
+    ['blas', 'Linear algebra backend', 'MKL (teaching)', ['MKL (teaching)', 'OpenBLAS (teaching)']],
+  ),
+  Results: fields(
+    ['digits', 'Table precision', '4', ['3', '4', '6']],
+    ['plots', 'Open default plot after Compute', true],
+    ['autoScaleLegend', 'Auto-range color legend', true],
+  ),
+  Geometry: fields(
+    ['internal', 'Keep interior boundaries by default', true],
+    ['tolerance', 'Default relative repair tolerance', 0.000001],
+    ['defaultKernel', 'Geometry representation', 'COMSOL Kernel (teaching)', ['COMSOL Kernel (teaching)', 'CAD Import Preview']],
+  ),
+  Mesh: fields(
+    ['size', 'Default element size', 'Normal', ['Fine', 'Normal', 'Coarse']],
+    ['showmesh', 'Open mesh view after build', true],
+    ['warnQuality', 'Warn if min quality below', 0.1],
+  ),
+  Security: fields(
+    ['import', 'Allow teaching model imports', true],
+    ['confirm', 'Confirm replacing edited model', true],
+    ['methods', 'Allow Application Builder method playback', true],
+  ),
+  Updates: fields(
+    ['stream', 'Release notes channel', 'Stable', ['Stable', 'Preview']],
+    ['notes', 'Show local release notes', false],
+    ['offline', 'Offline teaching documentation mode', true],
+  ),
 }
 
 export const solverFields = [
-  fields(['tolerance', 'Relative tolerance', 0.001], ['iterations', 'Maximum iterations', 25], ['scale', 'Dependent-variable scaling', 'Automatic', ['Automatic', 'Manual']]),
-  fields(['damping', 'Damping factor', 1], ['groups', 'Variable group order', 'Electric → Thermal', ['Electric → Thermal', 'Thermal → Electric']]),
-  fields(['pardiso', 'Direct solver', 'PARDISO', ['PARDISO', 'MUMPS']], ['gmres', 'Iterative solver', 'GMRES', ['GMRES', 'BiCGStab']], ['preconditioner', 'Preconditioner', 'Algebraic Multigrid', ['Algebraic Multigrid', 'Incomplete LU']]),
-  fields(['times', 'Output times (s)', 'range(0,1,20)'], ['method', 'Time stepping method', 'BDF', ['BDF', 'Generalized alpha']], ['maxStep', 'Maximum time step (s)', 1]),
-  fields(['level', 'Log detail', 'Detailed', ['Detailed', 'Brief']], ['output', 'Store output', 'All requested steps', ['All requested steps', 'Last step']]),
+  fields(
+    ['tolerance', 'Relative tolerance', 0.001],
+    ['iterations', 'Maximum iterations', 25],
+    ['scale', 'Dependent-variable scaling', 'Automatic', ['Automatic', 'Manual']],
+    ['linearity', 'Linearity', 'Automatic', ['Automatic', 'Linear', 'Nonlinear']],
+  ),
+  fields(
+    ['nonlinearMethod', 'Nonlinear method', 'Constant (Newton)', ['Constant (Newton)', 'Automatic (Newton)', 'Automatic highly nonlinear (Newton)']],
+    ['damping', 'Damping factor', 1],
+    ['groups', 'Variable group order', 'Electric → Thermal', ['Electric → Thermal', 'Thermal → Electric']],
+    ['termination', 'Termination technique', 'Tolerance', ['Tolerance', 'Iterations', 'Iterations or tolerance']],
+  ),
+  fields(
+    ['pardiso', 'Direct solver', 'PARDISO', ['PARDISO', 'MUMPS', 'SPOOLES']],
+    ['gmres', 'Iterative solver', 'GMRES', ['GMRES', 'BiCGStab', 'FGMRES']],
+    ['preconditioner', 'Preconditioner', 'Algebraic Multigrid', ['Algebraic Multigrid', 'Incomplete LU', 'Geometric Multigrid']],
+    ['pivoting', 'Pivot perturbation', 1e-13],
+  ),
+  fields(
+    ['times', 'Output times (s)', 'range(0,1,20)'],
+    ['method', 'Time stepping method', 'BDF', ['BDF', 'Generalized alpha']],
+    ['maxStep', 'Maximum time step (s)', 1],
+    ['bdfOrder', 'Maximum BDF order', 5],
+  ),
+  fields(
+    ['level', 'Log detail', 'Detailed', ['Detailed', 'Brief', 'Minimal']],
+    ['output', 'Store output', 'All requested steps', ['All requested steps', 'Last step']],
+    ['convergencePlot', 'Generate default convergence plot', true],
+  ),
 ]
 
 export const plotFields = [

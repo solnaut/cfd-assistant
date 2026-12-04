@@ -40,7 +40,7 @@
 .ip-workbench h1, .ip-workbench h2, .ip-workbench h3, .ip-workbench p { margin: 0; }
 .ip-workbench h2 { font-size: 17px; line-height: 1.3; }
 .ip-workbench h3 { font-size: 13px; margin-top: 8px; }
-.ip-workbench :is(input:not([type=checkbox]):not([type=range]),select,textarea) {
+.ip-workbench :where(input:not([type=checkbox]):not([type=range]),select,textarea) {
   min-width: 0;
   min-height: 29px;
   padding: 4px 7px;
@@ -61,18 +61,20 @@
   justify-content: space-between;
   gap: 10px;
   padding: 3px 12px;
-  background: #172b40;
-  color: #e7f0f7;
+  background: #142b38;
+  color: #e6f2f6;
 }
-.ip-header nav, .ip-header-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
-.ip-header a { color: #c5d5e5; white-space: nowrap; text-decoration: none; padding: 4px 6px; }
-.ip-header a:first-child { color: white; font-weight: 700; padding-left: 0; margin-right: 6px; }
-.ip-header a[aria-current="page"] { color: #fff; background: #2a465e; border-radius: 5px; }
-.ip-header button { background: #253d54; border-color: #435b73; color: #edf6fb; white-space: nowrap; }
-.ip-header button, .ip-header select { padding-block: 2px; }
-.ip-header select { min-height: 26px; }
-.ip-header button[aria-pressed=true] { background: #cbe9ee; color: #174d5c; border-color: #cbe9ee; }
-.ip-header select { background: #f8fbfd; color: var(--ip-ink); }
+.ip-header nav, .ip-header-controls { display: flex; align-items: center; flex-wrap: nowrap; gap: 5px; }
+.ip-header a { color: #cde1ea; white-space: nowrap; text-decoration: none; padding: 4px 8px; border-radius: 5px; font-size: 12px; }
+.ip-header a:first-child { color: #8ee2d9; font-weight: 730; margin-right: 2px; }
+.ip-header a[aria-current="page"] { color: #fff; background: #23505e; box-shadow: inset 0 -2px #4fd1c5; }
+.ip-header a:hover { color: #fff; background: #234959; }
+.ip-workbench .ip-header button,
+.ip-workbench .ip-header select { background: #214152; border-color: #3d6274; color: #eef9fb; white-space: nowrap; font-size: 11.5px; padding: 3px 8px; min-height: 26px; }
+.ip-workbench .ip-header select option { background: #142b38; color: #eef9fb; }
+.ip-workbench .ip-header button:hover:not(:disabled),
+.ip-workbench .ip-header select:hover { background: #2b5368; border-color: #5f8fa6; color: #fff; }
+.ip-workbench .ip-header button[aria-pressed=true] { background: #10786c; color: #fff; border-color: #4ec7b8; }
 .ip-commandbar {
   display: flex;
   flex-wrap: wrap;

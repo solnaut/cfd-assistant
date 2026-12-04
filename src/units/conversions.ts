@@ -220,6 +220,7 @@ export const unitCatalog: Record<UnitCategory, UnitDefinition[]> = {
     { id: 'm^3/h', symbol: 'm^3/h', displaySymbol: 'm³/h', label: 'cubic meter per hour', toBaseFactor: 1 / 3600 },
     { id: 'L/s', symbol: 'L/s', label: 'liter per second', toBaseFactor: 0.001 },
     { id: 'L/min', symbol: 'L/min', label: 'liter per minute', toBaseFactor: 0.001 / 60 },
+    { id: 'CFM', symbol: 'CFM', label: 'cubic foot per minute', toBaseFactor: 0.3048 ** 3 / 60 },
   ],
 }
 

@@ -120,6 +120,7 @@ export interface MeshingBoundarySummaryItem {
 
 export interface MeshingToSolutionHandoff {
   fromMeshing: boolean
+  source?: 'ansys-meshing'
   meshType: 'poly-hexcore' | 'polyhedra' | 'tetrahedral' | 'hexcore' | 'multizone'
   cellCount: number
   surfaceFaceCount: number
@@ -160,6 +161,7 @@ export function consumeMeshingHandoff(): MeshingToSolutionHandoff | null {
     if (!parsed || parsed.fromMeshing !== true) return null
     return {
       fromMeshing: true,
+      ...(parsed.source === 'ansys-meshing' ? { source: parsed.source } : {}),
       meshType: parsed.meshType && meshTypes.includes(parsed.meshType) ? parsed.meshType : 'poly-hexcore',
       cellCount: validCount(parsed.cellCount, 48620, 1),
       surfaceFaceCount: validCount(parsed.surfaceFaceCount, 6420, 1),

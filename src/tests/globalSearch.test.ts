@@ -60,6 +60,12 @@ describe('global search index', () => {
         counts.meshing +
         counts.icepak +
         counts.comsol +
+        counts.spaceclaim +
+        counts['ansys-meshing'] +
+        counts.starccm +
+        counts['cfd-post'] +
+        counts.tecplot +
+        counts.toolkit +
         counts.calculator +
         counts.solution +
         counts.troubleshoot +
@@ -68,6 +74,16 @@ describe('global search index', () => {
     ).toBe(counts.all)
 
     expect(searchGlobalIndex('   ')).toEqual([])
+  })
+
+  it.each([
+    ['spaceclaim', '/spaceclaim-guide', 'Share Topology', 'No conformal pairs'],
+    ['ansys-meshing', '/ansys-meshing', 'Inflation', 'Inflation layers missing'],
+  ] as const)('finds %s lessons, functions and troubleshooting', (category, route, topic, trouble) => {
+    const entries = getGlobalSearchIndex().filter((item) => item.category === category)
+    expect(entries.filter(({ to }) => to.startsWith(route + '?step='))).toHaveLength(8)
+    expect(searchGlobalIndex(topic, category).some(({ item }) => item.to.startsWith(route + '?topic='))).toBe(true)
+    expect(searchGlobalIndex(trouble, category).some(({ item }) => item.location.includes('报错排查'))).toBe(true)
   })
 
   it('finds COMSOL lessons, reference topics, and solver troubleshooting', () => {

@@ -8,16 +8,24 @@ import FluentGuidePage from './pages/FluentGuidePage'
 import FluentMeshingPage from './pages/FluentMeshingPage'
 import IcepakGuidePage from './pages/IcepakGuidePage'
 import ComsolGuidePage from './pages/ComsolGuidePage'
+import AnsysMeshingPage from './pages/AnsysMeshingPage'
+import SpaceClaimGuidePage from './pages/SpaceClaimGuidePage'
+import CfdPostGuidePage from './pages/CfdPostGuidePage'
+import TecplotGuidePage from './pages/TecplotGuidePage'
+import StarCcmGuidePage from './pages/StarCcmGuidePage'
+import CfdToolkitPage from './pages/CfdToolkitPage'
 import FormulaLibraryPage from './pages/FormulaLibraryPage'
 import HomePage from './pages/HomePage'
 import CfdPracticePage from './pages/CfdPracticePage'
 import ThermalLabPage from './pages/ThermalLabPage'
 import UnitConverterPage from './pages/UnitConverterPage'
 import { GlobalSearchModal } from './components/GlobalSearchModal'
+import { AppUpdater } from './components/AppUpdater'
 import { MobileFullscreenButton } from './components/MobileFullscreenButton'
 import { FluentLauncher } from './fluentMock/components/FluentLauncher'
 import PageHeader from './components/PageHeader'
 import { OPEN_GLOBAL_SEARCH_EVENT } from './search/globalSearchIndex'
+import { APP_VERSION } from './utils/appMeta'
 import './App.css'
 
 function App() {
@@ -25,7 +33,22 @@ function App() {
   const isMeshingWorkbench = useMatch('/fluent-meshing')
   const isIcepakWorkbench = useMatch('/icepak-guide')
   const isComsolWorkbench = useMatch('/comsol-guide')
-  const isWorkbench = Boolean(isSolutionWorkbench || isMeshingWorkbench || isIcepakWorkbench || isComsolWorkbench)
+  const isSpaceClaimWorkbench = useMatch('/spaceclaim-guide')
+  const isAnsysMeshingWorkbench = useMatch('/ansys-meshing')
+  const isCfdPostWorkbench = useMatch('/cfd-post')
+  const isTecplotWorkbench = useMatch('/tecplot-guide')
+  const isStarCcmWorkbench = useMatch('/starccm-guide')
+  const isWorkbench = Boolean(
+    isSolutionWorkbench ||
+    isMeshingWorkbench ||
+    isIcepakWorkbench ||
+    isComsolWorkbench ||
+    isSpaceClaimWorkbench ||
+    isAnsysMeshingWorkbench ||
+    isCfdPostWorkbench ||
+    isTecplotWorkbench ||
+    isStarCcmWorkbench,
+  )
   const [searchOpen, setSearchOpen] = useState(false)
 
   useEffect(() => {
@@ -60,15 +83,23 @@ function App() {
             <NavLink to="/" end>
               功能首页
             </NavLink>
+            <span className="site-nav-sep" aria-hidden="true" />
+            <NavLink to="/spaceclaim-guide">SpaceClaim</NavLink>
+            <NavLink to="/ansys-meshing">Ansys Meshing</NavLink>
             <NavLink to="/fluent-meshing">Fluent Meshing</NavLink>
             <NavLink to="/fluent-guide">Fluent 功能导览</NavLink>
-            <NavLink to="/icepak-guide">Icepak 电子散热</NavLink>
-            <NavLink to="/comsol-guide">COMSOL 多物理场</NavLink>
+            <NavLink to="/icepak-guide">Icepak</NavLink>
+            <NavLink to="/comsol-guide">COMSOL</NavLink>
+            <NavLink to="/starccm-guide">STAR-CCM+</NavLink>
+            <NavLink to="/cfd-post">CFD-Post</NavLink>
+            <NavLink to="/tecplot-guide">Tecplot 360</NavLink>
+            <span className="site-nav-sep" aria-hidden="true" />
+            <NavLink to="/cfd-toolkit">工程工具箱</NavLink>
             <NavLink to="/calculators">参数计算</NavLink>
-            <NavLink to="/formulas">CFD 公式库</NavLink>
+            <NavLink to="/formulas">公式库</NavLink>
             <NavLink to="/cfd-practice">实战向导</NavLink>
             <NavLink to="/thermal-lab">热工实验</NavLink>
-            <NavLink to="/knowledge">热流体工程图解</NavLink>
+            <NavLink to="/knowledge">工程图解</NavLink>
           </nav>
           <div className="site-header-tools">
             <button
@@ -112,6 +143,12 @@ function App() {
           <Route path="/fluent-guide" element={<FluentGuidePage />} />
           <Route path="/icepak-guide" element={<IcepakGuidePage />} />
           <Route path="/comsol-guide" element={<ComsolGuidePage />} />
+          <Route path="/ansys-meshing" element={<AnsysMeshingPage />} />
+          <Route path="/spaceclaim-guide" element={<SpaceClaimGuidePage />} />
+          <Route path="/starccm-guide" element={<StarCcmGuidePage />} />
+          <Route path="/cfd-post" element={<CfdPostGuidePage />} />
+          <Route path="/tecplot-guide" element={<TecplotGuidePage />} />
+          <Route path="/cfd-toolkit" element={<CfdToolkitPage />} />
           <Route path="*" element={
             <div className="page">
               <PageHeader title="找不到这个页面" description="请检查地址，或从首页进入工作台。"
@@ -124,11 +161,12 @@ function App() {
       {!isWorkbench && (
         <footer className="site-footer">
           <span>CFD Assistant</span>
-          <span>Responsive web app · v0.1.0</span>
+          <span>Responsive web app · v{APP_VERSION}</span>
         </footer>
       )}
 
       <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <AppUpdater hideCornerTrigger={isWorkbench} />
     </div>
   )
 }

@@ -110,11 +110,23 @@ export function ComsolModalDialogs({ modal, model, estimate, language, close, ex
       case 'declaration': return <>{language !== 'en' && <p>{comsolDeclaration.zh}</p>}{language !== 'zh' && <p>{comsolDeclaration.en}</p>}</>
       case 'component': return actionButtons(dimensions.map((dimension) => [dimension, 'add-component:' + dimension]))
       case 'study-dialog': return actionButtons(studies.map((study) => [study, 'study:' + study]))
-      case 'functions': return actionButtons(['Analytic', 'Interpolation', 'Piecewise', 'Step'].map((name) => [name, 'add:definitions']))
-      case 'couplings': return actionButtons(['Integration Coupling', 'Average Coupling'].map((name) => [name, 'add:definitions']))
-      case 'selections': return actionButtons(['Explicit Selection', 'Box Selection'].map((name) => [name, 'add:definitions']))
+      case 'functions': return <><p>向当前组件或全局定义添加解析函数、插值表、分段函数或阶跃载荷函数。</p>{actionButtons(['Analytic', 'Interpolation', 'Piecewise', 'Step'].map((name) => [name, 'add:definitions']))}</>
+      case 'couplings': return <><p>定义域积分或面平均耦合算子，用于热通量统计、均温监测与约束方程。</p>{actionButtons(['Integration Coupling', 'Average Coupling'].map((name) => [name, 'add:definitions']))}</>
+      case 'selections': return <><p>创建显式选择或包围盒选择，将几何域/边界复用于材料、物理场与后处理。</p>{actionButtons(['Explicit Selection', 'Box Selection'].map((name) => [name, 'add:definitions']))}</>
       case 'windows': return actionButtons([['Graphics', 'window:graphics'], ['Settings', 'window:settings'], ['Model Builder', 'window:tree'], ['Messages', 'bottom:Messages'], ['教学说明', 'window:explanation']])
-      case 'measure': return <dl className="cs-stat-list">{parameterKeys.slice(0, 3).map((key) => <div key={key}><dt>{parameterInfo[key].title}</dt><dd>{model.parameters[key]} mm</dd></div>)}</dl>
+      case 'measure': {
+        const { L, wbb, tbb, Vtot } = model.parameters
+        const volumeCm3 = (L * wbb * tbb + wbb * wbb * tbb) / 1000
+        const areaCm2 = (2 * (L * wbb + L * tbb + wbb * tbb)) / 100
+        const crossMm2 = wbb * tbb
+        return <dl className="cs-stat-list">
+          {parameterKeys.slice(0, 3).map((key) => <div key={key}><dt>{parameterInfo[key].title}</dt><dd>{model.parameters[key]} {parameterInfo[key].unit}</dd></div>)}
+          <div><dt>Cross-Section Area (wbb × tbb)</dt><dd>{crossMm2.toFixed(1)} mm²</dd></div>
+          <div><dt>Estimated Busbar Volume (TODO)</dt><dd>{volumeCm3.toFixed(2)} cm³</dd></div>
+          <div><dt>Estimated Wetted Surface Area (TODO)</dt><dd>{areaCm2.toFixed(2)} cm²</dd></div>
+          <div><dt>Applied Terminal Voltage (Vtot)</dt><dd>{Vtot} V (3 titanium bolts)</dd></div>
+        </dl>
+      }
       case 'color': return <ComsolFields binding={defaults} prefix="pref.Graphics and Plot Windows" specs={preferences['Graphics and Plot Windows']} />
       case 'addons': return <ComsolFields binding={binding} prefix="addon" specs={fields(['metrics', 'Application metrics panel', true], ['palette', 'Application color tools', false])} />
       case 'import-json': case 'import-cad': case 'import-mesh': case 'import-data': return <>

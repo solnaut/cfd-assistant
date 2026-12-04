@@ -71,9 +71,9 @@ body:has(.fluent-workbench) {
   min-height: 36px;
   flex-wrap: nowrap;
   gap: 8px;
-  padding: 3px 10px;
-  color: #edf4fb;
-  background: var(--fl-night);
+  padding: 3px 12px;
+  color: #e6f2f6;
+  background: #142b38;
 }
 
 .fluent-topbar-brand {
@@ -85,8 +85,8 @@ body:has(.fluent-workbench) {
 .fluent-topbar-brand nav {
   min-width: 0;
   flex: 1 1 auto;
-  gap: 6px;
-  font-size: 11.5px;
+  gap: 4px;
+  font-size: 12px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -100,40 +100,64 @@ body:has(.fluent-workbench) {
   gap: 5px;
 }
 
-.fluent-topbar :is(a, button, select, .fluent-mode-pill) {
+.fluent-topbar :is(a, button, select) {
   white-space: nowrap;
 }
 
 .fluent-topbar a {
-  color: #d7e7f7;
+  color: #cde1ea;
+  text-decoration: none;
+  border-radius: 5px;
+}
+
+.fluent-topbar-brand .workbench-switcher a {
+  padding: 4px 6px;
+  font-size: 11.5px;
+}
+
+.fluent-topbar-brand .workbench-switcher a:first-child {
+  color: #8ee2d9;
+  font-weight: 730;
+}
+
+.fluent-topbar a[aria-current='page'] {
+  color: #ffffff;
+  background: #23505e;
+  box-shadow: inset 0 -2px #4fd1c5;
   text-decoration: none;
 }
 
 .fluent-topbar a:hover {
   color: #ffffff;
-  text-decoration: underline;
-}
-
-.fluent-topbar-brand > a {
-  color: #ffffff;
-  font-weight: 750;
+  background: #234959;
+  text-decoration: none;
 }
 
 .fluent-topbar-actions :is(button, select) {
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 7px;
-  color: #ffffff;
-  font-size: 11.5px;
-  border: 1px solid #4c6c8d;
-  border-radius: var(--fl-radius);
-  background: #28486b;
+  gap: 4px;
+  padding: 3px 6.5px;
+  color: #eef9fb;
+  font-size: 11px;
+  border: 1px solid #3d6274;
+  border-radius: 4px;
+  background: #214152;
+}
+
+.fluent-topbar-actions select option {
+  background: #142b38;
+  color: #eef9fb;
+}
+
+.fluent-topbar-actions :is(button, select):hover {
+  background: #2b5368;
+  border-color: #5f8fa6;
 }
 
 .fluent-topbar-actions button.active-toggle {
-  background: #0078d4;
-  border-color: #6ab5f0;
+  background: #10786c;
+  border-color: #4ec7b8;
 }
 
 .fluent-topbar-actions .mobile-screen-controls button {
@@ -439,32 +463,32 @@ body:has(.fluent-workbench) {
   flex-direction: column;
   justify-content: space-between;
   flex: none;
-  padding-inline: 6px;
+  padding-inline: 4px;
   text-align: center;
   border-right: 1px solid var(--fl-rule);
 }
 
 .fluent-ribbon-buttons {
   display: flex;
-  gap: 2px;
+  gap: 1px;
 }
 
 .fluent-ribbon-group.compact-stack .fluent-ribbon-buttons {
   display: grid;
   grid-auto-flow: column;
   grid-template-rows: repeat(2, auto);
-  gap: 2px 4px;
+  gap: 2px 3px;
 }
 
 .fluent-ribbon-group.compact-stack .fluent-ribbon-tool {
   flex-direction: row;
   justify-content: flex-start;
   width: auto;
-  min-width: 96px;
-  max-width: 142px;
-  min-height: 26px;
-  padding: 2px 6px;
-  font-size: 11px;
+  min-width: 82px;
+  max-width: 132px;
+  min-height: 25px;
+  padding: 2px 5px;
+  font-size: 10.5px;
   text-align: left;
   white-space: nowrap;
 }
@@ -475,8 +499,8 @@ body:has(.fluent-workbench) {
 }
 
 .fluent-workbench .fluent-ribbon-group.compact-stack .fluent-ribbon-tool svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
 }
 
@@ -485,12 +509,12 @@ body:has(.fluent-workbench) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  width: 64px;
-  min-height: 54px;
-  padding: 3px;
-  font-size: 11px;
-  line-height: 1.15;
+  gap: 2px;
+  width: 58px;
+  min-height: 52px;
+  padding: 3px 2px;
+  font-size: 10.5px;
+  line-height: 1.12;
   border: 1px solid transparent;
   border-radius: var(--fl-radius);
   background: transparent;
@@ -916,9 +940,9 @@ body:has(.fluent-workbench) {
 
 .fluent-field-row {
   display: grid;
-  grid-template-columns: minmax(90px, 1fr) minmax(110px, 1.15fr);
+  grid-template-columns: minmax(76px, 0.85fr) minmax(130px, 1.35fr);
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   padding: 2px 4px;
   border-radius: 2px;
 }
@@ -1010,11 +1034,11 @@ body:has(.fluent-workbench) {
 
 .fluent-viewport-tabs button {
   align-self: stretch;
-  padding: 4px 9px;
+  padding: 4px 6.5px;
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1810,38 +1834,6 @@ body:has(.fluent-workbench) {
   }
 }
 
-.fluent-mode-switcher {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px;
-  border: 1px solid #496786;
-  border-radius: 3px;
-  background: #14283d;
-  gap: 2px;
-}
-
-.fluent-mode-pill {
-  padding: 2px 9px;
-  border: 0;
-  border-radius: 2px;
-  background: transparent;
-  color: #cfe0f1;
-  font-size: 11.5px;
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.fluent-mode-pill:hover {
-  background: #234263;
-  color: #ffffff;
-  text-decoration: none;
-}
-
-.fluent-mode-pill.active {
-  background: #0078d4;
-  color: #ffffff;
-}
-
 .fluent-topbar-actions button.fluent-switch-cta {
   border-color: #7cc0f8;
   background: #0078d4;
@@ -2447,7 +2439,6 @@ body:has(.fluent-workbench) {
     white-space: nowrap;
   }
 
-  .fluent-topbar-brand nav,
   .fluent-topbar-actions button[aria-controls$='guide-panel'],
   .fluent-titlebar p {
     display: none;
@@ -2718,12 +2709,18 @@ body:has(.fluent-workbench) {
 
 .fluent-teaching-diagram-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 5px 8px;
   margin-bottom: 6px;
   font-size: 12px;
   color: var(--fl-ink);
+}
+
+.fluent-teaching-diagram-head > strong {
+  flex: 1 1 100%;
+  line-height: 1.35;
 }
 
 .fluent-teaching-diagram-actions {

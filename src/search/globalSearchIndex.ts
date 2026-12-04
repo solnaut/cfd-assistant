@@ -23,6 +23,16 @@ import { comsolSteps } from '../knowledge/comsolLesson'
 import { comsolReferenceEntries, comsolReferenceLink } from '../knowledge/comsolReference'
 import { icepakCase, icepakResultViews, icepakSteps } from '../knowledge/icepakLesson'
 import { icepakReferenceEntries, icepakReferenceLink } from '../knowledge/icepakReference'
+import { ansysMeshingSteps } from '../knowledge/ansysMeshingLesson'
+import { ansysMeshingReference } from '../knowledge/ansysMeshingReference'
+import { spaceclaimSteps } from '../knowledge/spaceclaimLesson'
+import { spaceclaimReference } from '../knowledge/spaceclaimReference'
+import { cfdPostSteps } from '../knowledge/cfdPostLesson'
+import { cfdPostReference } from '../knowledge/cfdPostReference'
+import { tecplotSteps } from '../knowledge/tecplotLesson'
+import { tecplotReference } from '../knowledge/tecplotReference'
+import { starCcmSteps } from '../knowledge/starccmLesson'
+import { starccmReference } from '../knowledge/starccmReference'
 import { thermalLabs } from '../knowledge/thermalLabs'
 
 export type GlobalSearchCategory =
@@ -32,6 +42,12 @@ export type GlobalSearchCategory =
   | 'meshing'
   | 'icepak'
   | 'comsol'
+  | 'spaceclaim'
+  | 'ansys-meshing'
+  | 'starccm'
+  | 'cfd-post'
+  | 'tecplot'
+  | 'toolkit'
   | 'calculator'
   | 'formula'
   | 'troubleshoot'
@@ -78,10 +94,15 @@ export const DEFAULT_SEARCH_SUGGESTIONS = [
   'k-omega SST',
   'Poly-Hexcore',
   '发散',
-  '傅里叶定律',
-  '雷诺数',
-  'Icepak',
-  '焦耳热',
+  'CFD-Post',
+  'CEL',
+  'Tecplot',
+  'STAR-CCM+',
+  '多孔介质',
+  '物性拟合',
+  'UDF',
+  'Share Topology',
+  'Inflation',
 ] as const
 
 export const GLOBAL_SEARCH_CATEGORY_LABELS: Record<GlobalSearchCategory, string> = {
@@ -91,6 +112,12 @@ export const GLOBAL_SEARCH_CATEGORY_LABELS: Record<GlobalSearchCategory, string>
   meshing: 'Fluent Meshing',
   icepak: 'Icepak 电子散热',
   comsol: 'COMSOL 多物理场',
+  spaceclaim: 'SpaceClaim 几何',
+  'ansys-meshing': 'Ansys Meshing',
+  starccm: 'STAR-CCM+',
+  'cfd-post': 'CFD-Post 后处理',
+  tecplot: 'Tecplot 360',
+  toolkit: '工程工具箱',
   calculator: '参数计算',
   formula: 'CFD 公式',
   troubleshoot: '报错排查',
@@ -129,6 +156,81 @@ export function getGlobalSearchIndex(): GlobalSearchItem[] {
     summary: icepakCase.summary, to: '/icepak-guide', keywords: ['classic icepak', '电子冷却', '机箱散热', 'pcb'] })
   pushUnique({ id: 'comsol:guide', category: 'comsol', title: 'COMSOL 多物理场工作台', location: '学习工作台',
     summary: '铜母排焦耳热案例。练习几何、网格、耦合、求解与结果评价。', to: '/comsol-guide', keywords: ['comsol', 'busbar', '焦耳热', '母排'] })
+  pushUnique({ id: 'starccm:guide', category: 'starccm', title: 'STAR-CCM+ 仿真工作台', location: '学习工作台',
+    summary: '电池液冷板共轭传热案例。练习仿真树、Parts/Regions、自动化网格、连续体与停止判据。', to: '/starccm-guide',
+    keywords: ['star-ccm+', 'starccm', 'simcenter', '电池液冷板', '共轭传热', 'polyhedral', 'trimmed'] })
+  pushUnique({ id: 'cfd-post:guide', category: 'cfd-post', title: 'CFD-Post 后处理工作台', location: '学习工作台',
+    summary: '三通阀组热流后处理。练习切片流线、CEL 表达式、函数计算、双工况对比与 600 DPI 出图。', to: '/cfd-post',
+    keywords: ['cfd-post', 'cfdpost', '后处理', 'cel', 'massflowave', 'case comparison'] })
+  pushUnique({ id: 'tecplot:guide', category: 'tecplot', title: 'Tecplot 360 后处理工作台', location: '学习工作台',
+    summary: '翼型与圆柱绕流科研绘图。练习图层、科研色带、派生方程、多帧排版、数值积分与宏脚本。', to: '/tecplot-guide',
+    keywords: ['tecplot', 'tecplot 360', 'szplt', 'specify equations', '科研出图', '600 dpi', 'macro'] })
+  pushUnique({ id: 'toolkit:properties', category: 'toolkit', title: '常用流体/固体物性库与 Fluent 拟合', location: 'CFD 工程工具箱',
+    summary: '10 种标准材料随温度插值与 Piecewise-Linear / Polynomial 多项式拟合系数导出。', to: '/cfd-toolkit?tab=properties',
+    keywords: ['物性库', '物性拟合', 'piecewise-linear', 'polynomial', '空气', '水', '导热系数', '黏度', 'fluent'] })
+  pushUnique({ id: 'toolkit:diagnostics', category: 'toolkit', title: '残差 / .out 曲线与 Check Mesh 本地诊断', location: 'CFD 工程工具箱',
+    summary: '本地浏览器解析 Fluent 监控日志、残差收敛趋势与 Check Mesh 网格质量风险。', to: '/cfd-toolkit?tab=diagnostics',
+    keywords: ['残差诊断', '.out', 'check mesh', '正交质量', '长宽比', '负体积', '收敛判断'] })
+  pushUnique({ id: 'toolkit:codegen', category: 'toolkit', title: 'Fluent .jou 脚本 / Named Expressions / UDF 生成器', location: 'CFD 工程工具箱',
+    summary: '可视化生成 Fluent TUI 批处理脚本、命名表达式与 DEFINE_PROFILE/PROPERTY/SOURCE UDF 模板。', to: '/cfd-toolkit?tab=codegen',
+    keywords: ['journal', '.jou', 'udf', 'define_profile', 'define_property', 'define_source', 'named expressions', '批处理'] })
+  pushUnique({ id: 'toolkit:checklist', category: 'toolkit', title: 'CFD 仿真核查单与跨模块参数联动', location: 'CFD 工程工具箱',
+    summary: '汇集计算器同步的边界层与入口湍流参数，导出 Markdown/JSON 算前算后核查单。', to: '/cfd-toolkit?tab=checklist',
+    keywords: ['核查单', 'checklist', '参数联动', '报告导出', 'markdown'] })
+  for (const step of cfdPostSteps) {
+    pushUnique({ id: 'cfd-post:step:' + step.id, category: 'cfd-post', title: step.title[1], subtitle: step.title[0], location: 'CFD-Post → 后处理流程',
+      summary: step.instruction[1], to: '/cfd-post?step=' + encodeURIComponent(step.id),
+      keywords: ['cfd-post', 'cfdpost', step.id, step.title[0], step.title[1], step.instruction[0]].map((word) => word.toLowerCase()) })
+  }
+  for (const entry of cfdPostReference) {
+    pushUnique({ id: 'cfd-post:ref:' + entry.id, category: entry.kind === 'troubleshooting' ? 'troubleshoot' : 'cfd-post',
+      title: entry.title[1], subtitle: entry.title[0],
+      location: entry.kind === 'troubleshooting' ? 'CFD-Post → 报错排查' : 'CFD-Post → 功能参考',
+      summary: entry.body[1], to: '/cfd-post?topic=' + encodeURIComponent(entry.id),
+      keywords: ['cfd-post', entry.id, entry.title[0], entry.title[1], entry.body[0]].map((word) => word.toLowerCase()) })
+  }
+  for (const step of tecplotSteps) {
+    pushUnique({ id: 'tecplot:step:' + step.id, category: 'tecplot', title: step.title, subtitle: step.en, location: 'Tecplot 360 → 绘图流程',
+      summary: step.objective, to: '/tecplot-guide?step=' + encodeURIComponent(step.id),
+      keywords: ['tecplot', step.id, step.en, step.title, step.objectiveEn].map((word) => word.toLowerCase()) })
+  }
+  for (const entry of tecplotReference) {
+    pushUnique({ id: 'tecplot:ref:' + entry.id, category: entry.category === 'Troubleshooting' ? 'troubleshoot' : 'tecplot',
+      title: entry.title, subtitle: entry.en,
+      location: entry.category === 'Troubleshooting' ? 'Tecplot 360 → 报错排查' : 'Tecplot 360 → ' + entry.category,
+      summary: entry.description, to: '/tecplot-guide?topic=' + encodeURIComponent(entry.id),
+      keywords: ['tecplot', entry.id, entry.en, entry.title, entry.path].map((word) => word.toLowerCase()) })
+  }
+  for (const step of starCcmSteps) {
+    pushUnique({ id: 'starccm:step:' + step.id, category: 'starccm', title: step.title[1], subtitle: step.title[0], location: 'STAR-CCM+ → 液冷板教学',
+      summary: step.instruction[1], to: '/starccm-guide?step=' + encodeURIComponent(step.id),
+      keywords: ['star-ccm+', 'starccm', step.id, step.title[0], step.title[1], step.node].map((word) => word.toLowerCase()) })
+  }
+  for (const entry of starccmReference) {
+    pushUnique({ id: 'starccm:ref:' + entry.id, category: entry.kind === 'troubleshooting' ? 'troubleshoot' : 'starccm',
+      title: entry.name[1], subtitle: entry.name[0],
+      location: entry.kind === 'troubleshooting' ? 'STAR-CCM+ → 报错排查' : 'STAR-CCM+ → 仿真树参考',
+      summary: entry.summary[1], to: '/starccm-guide?topic=' + encodeURIComponent(entry.id),
+      keywords: ['star-ccm+', 'starccm', entry.id, entry.node, entry.name[0], entry.name[1]].map((word) => word.toLowerCase()) })
+  }
+  for (const step of spaceclaimSteps) {
+    pushUnique({ id: 'spaceclaim:step:' + step.id, category: 'spaceclaim', title: step.zh, subtitle: step.title, location: 'SpaceClaim → 阀组教学',
+      summary: step.instruction, to: '/spaceclaim-guide?step=' + encodeURIComponent(step.id), keywords: ['spaceclaim', '阀组', step.title.toLowerCase()] })
+  }
+  for (const entry of spaceclaimReference) {
+    pushUnique({ id: 'spaceclaim:ref:' + entry.id, category: 'spaceclaim', title: entry.zh, subtitle: entry.title,
+      location: entry.troubleshooting ? 'SpaceClaim → 报错排查' : 'SpaceClaim → 功能参考', summary: entry.detail,
+      to: '/spaceclaim-guide?topic=' + encodeURIComponent(entry.id), keywords: [entry.title, entry.id, entry.detail, 'spaceclaim'].map((word) => word.toLowerCase()) })
+  }
+  for (const step of ansysMeshingSteps) {
+    pushUnique({ id: 'ansys-meshing:step:' + step.id, category: 'ansys-meshing', title: step.title, subtitle: step.en, location: 'Ansys Meshing → 阀组教学',
+      summary: step.instruction, to: '/ansys-meshing?step=' + encodeURIComponent(step.id), keywords: ['ansys meshing', '阀组', step.en.toLowerCase()] })
+  }
+  for (const entry of ansysMeshingReference) {
+    pushUnique({ id: 'ansys-meshing:ref:' + entry.id, category: 'ansys-meshing', title: entry.zh, subtitle: entry.title,
+      location: entry.troubleshooting ? 'Ansys Meshing → 报错排查' : 'Ansys Meshing → 功能参考', summary: entry.detail,
+      to: '/ansys-meshing?topic=' + encodeURIComponent(entry.id), keywords: [entry.title, entry.id, entry.detail, entry.en, 'ansys meshing'].map((word) => word.toLowerCase()) })
+  }
   for (const step of comsolSteps) {
     pushUnique({ id: 'comsol:step:' + step.id, category: 'comsol', title: step.title, subtitle: step.en, location: 'COMSOL → 母排教学',
       summary: step.instruction, to: '/comsol-guide?step=' + step.id, keywords: [step.en.toLowerCase(), 'busbar', '母排'] })
@@ -453,6 +555,12 @@ export function countByCategory(query: string): Record<GlobalSearchCategory, num
     meshing: 0,
     icepak: 0,
     comsol: 0,
+    spaceclaim: 0,
+    'ansys-meshing': 0,
+    starccm: 0,
+    'cfd-post': 0,
+    tecplot: 0,
+    toolkit: 0,
     calculator: 0,
     formula: 0,
     troubleshoot: 0,

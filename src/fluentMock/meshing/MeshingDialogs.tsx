@@ -58,7 +58,7 @@ function MeshingDialogBody({
   const [binaryFormat, setBinaryFormat] = useState(true)
 
   // Display options local state
-  const [showEdges, setShowEdges] = useState(true)
+  const showEdges = state.dialogSettings.edgeHighlight
   const [shadedFaces, setShadedFaces] = useState(true)
   const [planeOrientation, setPlaneOrientation] = useState('Z-Normal')
   const [colorBy, setColorBy] = useState('Zone Type')
@@ -353,7 +353,7 @@ function MeshingDialogBody({
               </select>
             </div>
             <label className="fluent-check-row">
-              <input type="checkbox" checked={showEdges} onChange={(e) => setShowEdges(e.target.checked)} />
+              <input type="checkbox" checked={showEdges} onChange={(e) => dispatch({ type: 'UPDATE_DIALOG_SETTINGS', patch: { edgeHighlight: e.target.checked } })} />
               <span>Edge Visibility</span>
             </label>
             <label className="fluent-check-row">
