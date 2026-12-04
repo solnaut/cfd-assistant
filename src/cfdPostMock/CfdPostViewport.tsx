@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react'
 import type { PointerEvent, Ref } from 'react'
 import { cfdPostChartSeries, cfdPostField, cfdPostInside, cfdPostRange, cfdPostVariableUnits, formatCfdPostValue, isCfdPostWallVariable, sampleCfdPostLine } from '../calculators/cfdPostEstimate'
+import { cfdPostText } from '../models/cfdPostLesson'
 import type { CfdPostAxis, CfdPostCase, CfdPostObject, CfdPostPalette, CfdPostPoint, CfdPostVariable, CfdPostViewTransform, CfdPostWorkspace } from '../models/cfdPostLesson'
 import { cfdPostDefaultTransform } from '../knowledge/cfdPostLesson'
 
@@ -166,6 +167,15 @@ function plotObject(object: CfdPostObject, workspace: CfdPostWorkspace, active: 
     }
     return <polygon key={i} points={points(project, corners)} fill={paint} stroke={paint} strokeWidth="0.55" opacity={kind === 'VolumeRendering' ? 0.29 : 1} />
   })}</g>
+}
+
+export function CfdPostEmptyView({ language, onLoad }: { language: CfdPostWorkspace['language']; onLoad: () => void }) {
+  return <div className="cp-empty-view">
+    <p>{cfdPostText(language, ['Load the teaching results', '载入教学结果'])}</p>
+    <button type="button" className="cp-primary" onClick={onLoad}>
+      {cfdPostText(language, ['Load Baseline Case A', '一键载入三通阀组结果'])}
+    </button>
+  </div>
 }
 
 export function CfdPostFieldView({ workspace, active = workspace.comparison.active, white = false, showLegend = true, svgRef, onTransform }:

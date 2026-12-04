@@ -386,3 +386,30 @@
   .sc-modal > .sc-tabs.sc-tabs-vertical { grid-template-columns: minmax(0, 1fr); }
   .sc-app-actions .mobile-screen-hint { position: fixed; top: 38px; right: 8px; }
 }
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .sc-workbench-shell { height: auto; overflow: visible; }
+  .sc-appbar { display: flex; flex-wrap: nowrap; min-height: 32px; gap: 5px; padding: 2px 8px; overflow: visible; }
+  .sc-appbar .workbench-switcher { flex: 1 1 0; }
+  .sc-app-actions { gap: 3px; flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .sc-workbench .sc-app-actions :is(button, select) { padding: 2px 5px; }
+  .sc-titlebar { display: flex; gap: 5px; padding: 2px 8px; }
+  .sc-titlebar > div:first-child { margin: 0; }
+  .sc-titlebar h1 { font-size: 13px; }
+  .sc-titlebar p { display: none; }
+  .sc-brand-icon, .sc-qat button { width: 22px; height: 22px; }
+  .sc-ribbon > .sc-tabs > .sc-tablist { padding-inline: 4px; scrollbar-width: none; }
+  .sc-ribbon > .sc-tabs > .sc-tablist button { min-height: 22px; padding: 2px 6px; font-size: 10.5px; }
+  .sc-ribbon-groups { min-height: 0; padding: 1px 5px; scrollbar-width: none; }
+  .sc-workbench .sc-ribbon-group button {
+    flex-direction: row; min-height: 0; min-width: 0; max-width: none; padding: 2px 4px; white-space: nowrap;
+  }
+  .sc-ribbon-group .sc-icon { width: 15px; height: 15px; }
+  .sc-ribbon-group small { display: none; }
+  .sc-grid, .sc-grid.sc-no-notes { grid-template-columns: 195px minmax(0, 1fr); gap: 5px; padding: 4px; }
+  .sc-left { grid-column: 1; grid-row: 1; }
+  .sc-center { grid-column: 2; grid-row: 1; }
+  .sc-right { grid-column: 1 / -1; grid-row: 2; }
+  .sc-viewport-head, .sc-viewport-tools { padding-block: 2px; }
+  .sc-scene { height: max(230px, 57dvh); }
+}

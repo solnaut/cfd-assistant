@@ -3,7 +3,7 @@ import { useLocation, useSearchParams } from 'react-router-dom'
 import { MobileFullscreenButton } from '../components/MobileFullscreenButton'
 import { WorkbenchSwitcher } from '../components/WorkbenchSwitcher'
 import { cfdPostChartSeries, cfdPostVariableUnits, evaluateCfdPostCel, formatCfdPostValue } from '../calculators/cfdPostEstimate'
-import { cfdPostDefaultTransform, cfdPostObjectNames, cfdPostSteps, cfdPostVariableLabels, createCfdPostObject, createCfdPostWorkspace } from '../knowledge/cfdPostLesson'
+import { cfdPostDefaultTransform, cfdPostObjectNames, cfdPostSteps, cfdPostVariableLabels, createCfdPostObject, createCfdPostWorkspace, loadCfdPostResults } from '../knowledge/cfdPostLesson'
 import { cfdPostReference, resolveCfdPostTarget } from '../knowledge/cfdPostReference'
 import { cfdPostLocations, cfdPostObjectKinds, cfdPostPalettes, cfdPostTabs, cfdPostText, cfdPostVariables } from '../models/cfdPostLesson'
 import type { Bilingual, CfdPostCamera, CfdPostDetailsTab, CfdPostDialog, CfdPostExpression, CfdPostObject, CfdPostObjectKind, CfdPostStepId, CfdPostWorkspace } from '../models/cfdPostLesson'
@@ -12,7 +12,7 @@ import { CfdPostModalDialogs } from './CfdPostModalDialogs'
 import type { CfdPostAnimation } from './CfdPostModalDialogs'
 import { CfdPostIcon } from './cfdPostIcons'
 import { CfdPostNumber, CfdPostSelect } from './cfdPostControls'
-import { CfdPostChartPlot, CfdPostFieldView } from './CfdPostViewport'
+import { CfdPostChartPlot, CfdPostEmptyView, CfdPostFieldView } from './CfdPostViewport'
 import { cfdPostChartCsv, downloadCfdPostFile, readCfdPostWorkspace, saveCfdPostWorkspace } from './cfdPostPersistence'
 import './cfdPostWorkbench.css'
 
@@ -296,7 +296,11 @@ export function CfdPostWorkbench() {
         <div className="cp-view-surface" data-mode={workspace.view}>
           {workspace.view === 'Chart Viewer' ? <CfdPostChartPlot workspace={workspace} /> : workspace.view === 'Table Viewer' ? <TableViewer workspace={workspace} />
             : workspace.view === 'Case Comparison Split' ? <div className="cp-split">{(['A', 'B', 'Difference'] as const).map(active => <CfdPostFieldView key={active} workspace={workspace} active={active} onTransform={transform => updateWorkspace({ transform })} />)}</div>
-              : <CfdPostFieldView workspace={workspace} onTransform={transform => updateWorkspace({ transform })} />}
+              : comparison.loaded ? <CfdPostFieldView workspace={workspace} onTransform={transform => updateWorkspace({ transform })} />
+                : <CfdPostEmptyView language={language} onLoad={() => {
+                  setWorkspace(current => loadCfdPostResults(current, current.comparison.datasetNames, false))
+                  setStatus(null)
+                }} />}
         </div>
         <div className="cp-stage-tools"><div role="group" aria-label="Camera presets">{(['Iso', '+X', '+Y', '+Z', 'Fit'] as const).map(camera => <button type="button" key={camera} aria-pressed={camera === workspace.camera} onClick={() => changeCamera(camera)}>{camera}</button>)}</div>
           <button type="button" aria-label="Mesh overlay" aria-pressed={workspace.mesh} onClick={() => updateWorkspace({ mesh: !workspace.mesh })}>{tr('Mesh', '网格')}</button>

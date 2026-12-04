@@ -70,8 +70,8 @@ export function PrismSection({ mesh, compact = false }: { mesh: MeshSettings; co
   </svg>
 }
 
-function PlateScene({ model, view, language, selected, select, point }: {
-  model: StarCcmCase; view: ViewportId; language: Language; selected: string; select: (id: string) => void; point?: ConvergencePoint
+function PlateScene({ model, view, language, selected, select, point, onImport }: {
+  model: StarCcmCase; view: ViewportId; language: Language; selected: string; select: (id: string) => void; point?: ConvergencePoint; onImport: () => void
 }) {
   const id = useId()
   const [projection, setProjection] = useState('iso')
@@ -190,10 +190,6 @@ function PlateScene({ model, view, language, selected, select, point }: {
             <rect width="470" height="232" rx="5" fill="#f2f7f9" stroke="#7096a7"/>
             <path d={path} fill="none" stroke="#6daeb8" strokeWidth="14" strokeLinejoin="round" strokeDasharray="7 4"/>
           </g>
-          <rect x="186" y="113" width="358" height="139" rx="9" fill="#f8fbfc" stroke="#a5c0ca" strokeDasharray="5 4"/>
-          <path d="M346 146h15l7 7h17v27h-39z" fill="#c9e3e7" stroke="#508392" strokeWidth="1.5"/>
-          <text x="365" y="209" fontSize="15" fontWeight="600">{t(['Import Parts to populate the scene', '载入几何部件后显示冷板'])}</text>
-          <text x="365" y="232" fontSize="12">{t(['Geometry → Parts → Import Sample Parts', '几何 → 几何零部件 → 载入示例部件'])}</text>
         </g>}
         <g transform="translate(60 339)" strokeWidth="2" fontSize="10" fontWeight="700">
           <path d="M0 0h32" stroke="#b85246"/><text x="37" y="4" fill="#914537">X</text>
@@ -212,6 +208,12 @@ function PlateScene({ model, view, language, selected, select, point }: {
           </text>)}
         </g>}
       </svg>
+      {!model.imported && <div className="scc-scene-empty">
+        <p>{t(['Import Parts to populate the scene', '载入几何部件后显示冷板'])}</p>
+        <button type="button" className="scc-primary" onClick={onImport}>
+          {t(['Import Sample Parts', '一键载入示例冷板部件'])}
+        </button>
+      </div>}
       {model.imported && (showFluid || contact) && <div className="scc-port-keys">
         <button type="button" onClick={() => select('inlet')} aria-pressed={selected === 'inlet'}><i />{t(['Inlet', '入口'])}</button>
         <button type="button" onClick={() => select('outlet')} aria-pressed={selected === 'outlet'}><i />{t(['Outlet', '出口'])}</button>
@@ -321,10 +323,11 @@ function HistoryPlot({ view, model, points: history, language }: {
   </div>
 }
 
-export function StarCcmViewport({ model, view, language, selected, select, history }: {
-  model: StarCcmCase; view: ViewportId; language: Language; selected: string; select: (id: string) => void; history: ConvergencePoint[]
+export function StarCcmViewport({ model, view, language, selected, select, history, onImport }: {
+  model: StarCcmCase; view: ViewportId; language: Language; selected: string; select: (id: string) => void
+  history: ConvergencePoint[]; onImport: () => void
 }) {
   if (view === 'residuals' || view === 'monitors') return <HistoryPlot key={view} view={view} model={model} points={history} language={language}/>
-  return <PlateScene model={model} view={view} language={language} selected={selected} select={select} point={history.at(-1)}/>
+  return <PlateScene model={model} view={view} language={language} selected={selected} select={select} point={history.at(-1)} onImport={onImport}/>
 }
 

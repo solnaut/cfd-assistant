@@ -79,7 +79,8 @@
   padding: 3px 6px;
   font-size: 10.5px;
 }
-.tp-appbar .tp-app-controls button[aria-pressed="true"] { background: #32565a; border-color: #59948d; }
+.tp-appbar .tp-app-controls button[aria-pressed="true"],
+.tp-appbar .tp-app-controls .mobile-screen-controls button[aria-pressed="true"] { background: #10786c; border-color: #4ec7b8; color: #f3fafb; }
 .tp-appbar .tp-app-controls button:hover { background: #335867; }
 .tp-appbar .tp-app-controls select option { background: #203a48; color: #fff; }
 .tp-app-controls svg { vertical-align: middle; }
@@ -229,7 +230,7 @@
 }
 
 @media (max-width: 710px) {
-  .tp-workbench { height: auto; min-height: 100dvh; overflow: visible; }
+  .tp-workbench { height: auto; min-height: 100dvh; overflow: clip visible; }
   .tp-app-controls { flex: 0 1 100%; min-width: 0; flex-wrap: wrap; justify-content: flex-start; margin-left: 0; }
   .tp-appbar { align-items: flex-start; }
   .tp-menubar { flex-wrap: wrap; padding: 0 4px; }
@@ -248,5 +249,32 @@
   .tp-coach-icon { display: none; }
   .tp-canvas-head { align-items: flex-start; }
   .tp-canvas-head button { max-width: 42%; }
+  .tp-backdrop { position: fixed; }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .tp-workbench { height: auto; min-height: 100dvh; overflow: visible; }
+  .tp-appbar { min-height: 36px; flex-wrap: nowrap; align-items: center; gap: 5px; padding: 4px 8px; }
+  .tp-appbar > nav { flex: 1 1 0; order: 0; }
+  .tp-app-controls { flex: none; flex-wrap: nowrap; }
+  .tp-menubar { padding-inline: 6px; }
+  .tp-menu-slot > button { padding: 3px 6px; }
+  .tp-toolbar { min-height: 0; gap: 3px; padding: 2px 7px; scrollbar-width: none; }
+  .tp-toolbar > button { padding: 3px 5px; white-space: nowrap; }
+  .tp-workspace, .tp-workspace[data-notes="false"] { grid-template-columns: 195px minmax(0, 1fr); }
+  .tp-sidebar { order: 0; }
+  .tp-canvas { grid-column: 2; grid-row: 1; }
+  .tp-notes { grid-column: 1 / -1; order: 0; }
+  .tp-canvas-head { padding: 5px 8px; }
+  .tp-workbench .tp-canvas-head button { padding: 3px 6px; }
+  .tp-canvas-head h1 { font-size: 16px; }
+  .tp-canvas-head p { display: none; }
+  .tp-coach { margin: 0 8px 5px; padding: 3px 6px; gap: 5px; }
+  .tp-coach-icon { display: none; }
+  .tp-coach h2 { font-size: 12px; }
+  .tp-workbench .tp-coach button { padding: 2px 5px; }
+  .tp-artboard { padding: 0 8px 5px; }
+  .tp-frame { min-height: 260px; }
+  .tp-frame-bar { min-height: 24px; }
   .tp-backdrop { position: fixed; }
 }

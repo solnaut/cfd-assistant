@@ -199,6 +199,7 @@
   .am-viewport-stage { min-height:250px; }
 }
 @media (max-width:640px) {
+  .am-app-actions .mobile-screen-controls { order: -1; }
   .am-desktop,.am-desktop[data-notes=false] { grid-template-columns:minmax(0,1fr); padding:5px; }
   .am-titlebar { align-items:start; flex-direction:column; padding:7px 9px; }
   .am-guide { flex-wrap:wrap; }
@@ -209,4 +210,35 @@
   .am-tree { max-height:190px; }
   .am-tabs-vertical { grid-template-columns:minmax(0,1fr); }
   .am-scope-cards { grid-template-columns:minmax(0,1fr); }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .am-shell { height: auto; overflow: visible; }
+  .am-appbar { min-height: 32px; flex-flow: row nowrap; align-items: center; gap: 5px; padding: 2px 8px; }
+  .am-appbar .workbench-switcher { flex: 1 1 0; }
+  .am-app-actions { min-width: 0; gap: 3px; overflow-x: auto; scrollbar-width: none; }
+  .am-app-actions :is(button, select) { padding: 2px 5px; }
+  .am-titlebar { flex-direction: row; align-items: center; gap: 5px; padding: 2px 8px; }
+  .am-titlebar p { display: none; }
+  .am-titlebar h1 { font-size: 13px; }
+  .am-brand-badge, .am-qat button { width: 22px; height: 22px; }
+  .am-ribbon { padding-inline: 4px; }
+  .am-ribbon .am-tabs, .am-ribbon-groups { padding-block: 1px; scrollbar-width: none; }
+  .am-ribbon .am-tabs button { padding: 2px 6px; font-size: 10.5px; }
+  .am-ribbon-groups { min-height: 0; }
+  .am-ribbon-groups button { flex-direction: row; align-items: center; min-width: 0; max-width: none; padding: 2px 4px; white-space: nowrap; }
+  .am-ribbon-groups button svg { width: 15px; height: 15px; }
+  .am-ribbon-groups small { margin-top: 0; font-size: 9px; }
+  .am-guide { flex-wrap: nowrap; gap: 5px; padding: 2px 6px; font-size: 11px; }
+  .am-guide-navigation { gap: 2px; flex: none; }
+  .am-guide button { padding: 2px 4px; }
+  .am-guide > div:nth-of-type(2) { flex: 1 1 0; }
+  .am-guide p { font-size: 10.5px; }
+  .am-desktop, .am-desktop[data-notes=false] { grid-template-columns: 195px minmax(0, 1fr); gap: 5px; padding: 4px; }
+  .am-center { grid-column: 2; grid-row: 1; align-self: start; grid-template-rows: auto auto auto; }
+  .am-sidebar { grid-column: 1; grid-row: 1; align-self: start; grid-template-rows: 170px 155px; }
+  .am-explanation { grid-column: 1 / -1; }
+  .am-view-toolbar { padding: 2px 4px; }
+  .am-view-toolbar button { padding: 2px 5px; }
+  .am-viewport-stage { min-height: 230px; }
 }

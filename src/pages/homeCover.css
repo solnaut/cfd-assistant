@@ -6,6 +6,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
   align-items: stretch;
+  max-width: 100%;
   overflow: hidden;
   border-radius: 24px;
   background: #091923;
@@ -258,6 +259,11 @@
 }
 
 @media (max-width: 650px) {
+  .home-page {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
   .cover-workspaces {
     grid-template-columns: minmax(0, 1fr);
     margin-bottom: 20px;
@@ -270,4 +276,21 @@
   .cover-copy {
     padding: 24px 20px 14px;
   }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .page.home-page { padding-top: 8px; }
+  .cover { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+  .cover-copy { padding: 15px 18px; }
+  .cover-kicker { margin-bottom: 7px; }
+  .cover h1 { font-size: clamp(1.4rem, 3.4vw, 2.2rem); }
+  .cover-copy > p:not(.cover-kicker) { margin: 8px 0 10px; font-size: .9rem; }
+  .cover-actions { gap: 5px; }
+  .cover-actions a { min-height: 32px; padding: 4px 8px; font-size: .78rem; }
+  .cover-figure { min-height: 0; aspect-ratio: auto; }
+  .cover-figure::after { background: linear-gradient(90deg, #091923, transparent 26%); }
+  .cover-figure figcaption { right: 7px; bottom: 7px; max-width: calc(100% - 14px); font-size: .65rem; }
+  .cover-workspaces { margin-top: 8px; }
+  .cover-workspace { padding: 9px 23px 9px 12px; }
+  .cover-workspace-arrow { top: 9px; }
 }

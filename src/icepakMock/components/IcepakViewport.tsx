@@ -1,4 +1,4 @@
-import { useId, useRef, type Dispatch } from 'react'
+import { useEffect, useId, useRef, type Dispatch } from 'react'
 import { IcepakIcon } from '../IcepakIcons'
 import type { Action, Coordinates, SceneObject, SimState } from '../icepakSimState'
 
@@ -175,6 +175,10 @@ export function IcepakViewport({ state, dispatch, welcome }: {
   state: SimState; dispatch: Dispatch<Action>; welcome: (kind: string) => void
 }) {
   const drag = useRef<{ x:number;y:number } | null>(null)
+  const welcomeAction = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (state.welcome) welcomeAction.current?.focus({ preventScroll: true })
+  }, [state.welcome])
   const orientations = state.camera.four ? [state.camera.orientation,'-X','+Y','-Z'] : [state.camera.orientation]
 
   return <section className="ip-viewport" aria-label="Graphics">
@@ -213,7 +217,7 @@ export function IcepakViewport({ state, dispatch, welcome }: {
           <p className="ip-muted">教学归档使用 JSON 格式。</p>
           <div className="ip-welcome-actions">
             {[['Existing','open','open'],['New','new','welcome-new'],['Unpack','unpack','unpack'],['Quit','quit','quit']].map(([name,kind,icon]) =>
-              <button type="button" key={kind} autoFocus={kind === 'open'} onClick={() => welcome(kind)}><IcepakIcon name={icon} />{name}</button>)}
+              <button type="button" key={kind} ref={kind === 'open' ? welcomeAction : undefined} onClick={() => welcome(kind)}><IcepakIcon name={icon} />{name}</button>)}
           </div>
         </div>
       </section>

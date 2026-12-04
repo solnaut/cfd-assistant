@@ -37,6 +37,24 @@ export function createCfdPostObject(kind: CfdPostObjectKind, id: string, variabl
     isoValue: 318, location: 'inlet', sourceId: '', opacity: 0.8, density: 8, lighting: true, palette: 'Viridis', range: 'Global' }
 }
 
+export function loadCfdPostResults(
+  workspace: CfdPostWorkspace,
+  names: CfdPostWorkspace['comparison']['datasetNames'],
+  includeB: boolean,
+  comparisonView = false,
+): CfdPostWorkspace {
+  return {
+    ...workspace,
+    comparison: {
+      loaded: true,
+      compare: includeB,
+      active: 'A',
+      datasetNames: { A: names.A.trim() || 'Baseline valve', B: names.B.trim() || 'Optimized valve' },
+    },
+    view: includeB && comparisonView ? 'Case Comparison Split' : '3D Viewer',
+  }
+}
+
 export function createCfdPostWorkspace(): CfdPostWorkspace {
   return {
     language: 'both', tab: 'Outline', detailsTab: 'Geometry', selected: 'junction', variable: 'Temperature',

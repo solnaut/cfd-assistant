@@ -207,6 +207,7 @@
 .scc-guide > p { margin-top: 5px; font-size: 12px; }
 .scc-guide details { margin-top: 3px; font-size: 11px; color: #345d61; }
 .scc-guide summary { cursor: pointer; width: max-content; }
+.scc-short-guide-instruction { display: none; }
 
 .scc-graphics { background: #f6fafb; }
 .scc-view-tabs { display: flex; min-height: 34px; flex-shrink: 0; overflow-x: auto; scrollbar-width: thin; background: #e9f2f5; border-bottom: 1px solid var(--scc-line); }
@@ -343,4 +344,62 @@
   .scc-model-selector nav button { width: auto; margin-right: 4px; }
   .scc-guide-top label > span { display: none; }
   .scc-dialog-content th, .scc-dialog-content td { padding: 4px; font-size: 10px; }
+}
+
+.scc-scene-empty {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: calc(100% - 20px);
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  text-align: center;
+  background: #f8fbfc;
+  border: 1px dashed #a5c0ca;
+  border-radius: 8px;
+}
+.scc-scene-empty .scc-primary { min-height: 34px; }
+.scc-workbench .scc-scene-empty .scc-primary { background: var(--scc-teal); color: white; border-color: var(--scc-teal); }
+
+@media (max-width: 640px) {
+  .scc-workbench { overflow: clip visible; }
+  .scc-app-controls { flex: 0 1 auto; max-width: 100%; }
+  .scc-casebar { flex-wrap: wrap; }
+  .scc-left { grid-template: auto auto / minmax(0, 1fr); }
+  .scc-tree-scroll { max-height: 235px; }
+  .scc-center { grid-row: 1; }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .scc-workbench { height: auto; min-height: 100dvh; overflow: visible; }
+  .scc-appbar { flex-wrap: nowrap; padding: 4px 8px; gap: 5px; }
+  .scc-appbar .workbench-switcher { flex: 1 1 0; }
+  .scc-app-controls { flex-wrap: nowrap; gap: 3px; }
+  .scc-casebar { padding: 2px 8px; }
+  .scc-run-badge { padding-block: 1px; }
+  .scc-toolbar { padding: 2px 6px; scrollbar-width: none; }
+  .scc-command-group { grid-template-columns: auto auto; padding-inline: 5px; }
+  .scc-command-group button { width: 28px; height: 24px; padding: 2px; }
+  .scc-workbench .scc-workspace, .scc-workbench .scc-workspace[data-notes="false"] {
+    grid-template-columns: 210px minmax(0, 1fr);
+    gap: 5px;
+    padding: 5px;
+  }
+  .scc-left { grid-template-columns: minmax(0, 1fr); grid-template-rows: 182px 167px; align-self: start; }
+  .scc-center { grid-column: 2; grid-row: 1; align-self: start; grid-template-rows: auto auto 90px; gap: 5px; }
+  .scc-center[data-guided="false"] { grid-template-rows: auto 90px; }
+  .scc-workspace > aside { grid-column: 1 / -1; }
+  .scc-guide { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 2px 6px; }
+  .scc-guide > p { display: none; }
+  .scc-guide details { margin: 0; }
+  .scc-guide details[open] { grid-column: 1 / -1; }
+  .scc-short-guide-instruction { display: block; }
+  .scc-view-tabs { min-height: 25px; }
+  .scc-view-tabs button, .scc-scene-tools { padding-block: 2px; }
+  .scc-view-body, .scc-scene-frame { min-height: 255px; }
+  .scc-scene-frame { flex: none; height: 255px; }
+  .scc-console { min-height: 80px; max-height: 115px; }
 }

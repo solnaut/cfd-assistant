@@ -37,6 +37,7 @@ body {
   position: relative;
   display: inline-flex;
   align-items: center;
+  gap: 4px;
   flex: none;
 }
 
@@ -96,9 +97,24 @@ body {
   }
 }
 
-@media (pointer: coarse) and (max-width: 1100px) and (orientation: landscape) {
-  .mobile-screen-hint {
+@media (min-width: 1101px) and (pointer: fine) {
+  .mobile-screen-controls:not([data-android]) button.mobile-rotate-btn {
     display: none;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .mobile-screen-controls button {
+    min-height: 26px;
+    padding-block: 2px;
+  }
+}
+
+@media (width < 1101px) {
+  .app-shell main .mobile-screen-controls .mobile-screen-hint {
+    position: fixed;
+    inset: max(38px, calc(env(safe-area-inset-top) + 32px))
+      max(8px, env(safe-area-inset-right)) auto auto;
   }
 }
 
@@ -155,13 +171,27 @@ code {
   font-size: 0.92em;
 }
 
-html.native-capacitor-android body {
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
+html.native-capacitor-android {
+  --screen-inset-top: env(safe-area-inset-top);
+  --screen-inset-bottom: env(safe-area-inset-bottom);
 }
 
-html.native-capacitor-android .site-header {
-  padding-top: 10px;
+html.native-capacitor-android.mobile-focus-view {
+  --screen-inset-top: 0px;
+  --screen-inset-bottom: 0px;
+}
+
+html.native-capacitor-android body {
+  min-width: 0;
+  padding: var(--screen-inset-top) env(safe-area-inset-right)
+    var(--screen-inset-bottom) env(safe-area-inset-left);
+}
+
+html.native-capacitor-android .app-shell {
+  min-height: calc(100dvh - var(--screen-inset-top) - var(--screen-inset-bottom));
+}
+
+html.native-capacitor-android body:has(:is(.fluent-workbench, .ip-workbench, .cs-workbench,
+  .sc-workbench, .am-workbench, .cp-workbench, .scc-workbench, .tp-workbench)) {
+  background: #152e3d;
 }

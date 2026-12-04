@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { cfdPostPictureSize, evaluateCfdPostCel, evaluateCfdPostQuery, formatCfdPostValue, validCfdPostExpressionName } from '../calculators/cfdPostEstimate'
-import { cfdPostExpressionPresets, cfdPostSampleFiles, cfdPostVariableLabels } from '../knowledge/cfdPostLesson'
+import { cfdPostExpressionPresets, cfdPostSampleFiles, cfdPostVariableLabels, loadCfdPostResults } from '../knowledge/cfdPostLesson'
 import { cfdPostFunctions, cfdPostLocations, cfdPostText, cfdPostVariables } from '../models/cfdPostLesson'
 import type { Bilingual, CfdPostChart, CfdPostDialog, CfdPostExpression, CfdPostObject, CfdPostPicture, CfdPostQuery, CfdPostWorkspace } from '../models/cfdPostLesson'
 import { CfdPostNumber, CfdPostSelect } from './cfdPostControls'
@@ -36,9 +36,7 @@ function LoadResults({ workspace, setWorkspace, comparisonOnly, onClose }: Commo
     {includeB && <><label className="cp-field-control"><span>{tr('Case B name', '优化 B 名称')}</span><input maxLength={64} value={names.B} onChange={event => setNames({ ...names, B: event.target.value })} /></label>
       <p className="cp-notice">{tr('Exercise difference: B − A on the shared analytical domain. Native CFD-Post computes Case 1 − Case 2.', '练习采用共享解析域上的 B − A。CFD-Post 软件内置比较为 Case 1 − Case 2。')}</p></>}
     <div className="cp-dialog-actions"><button type="button" className="cp-primary" onClick={() => {
-      setWorkspace(current => ({ ...current, comparison: { loaded: true, compare: includeB, active: 'A',
-        datasetNames: { A: names.A.trim() || 'Baseline valve', B: names.B.trim() || 'Optimized valve' } },
-        view: includeB && comparisonOnly ? 'Case Comparison Split' : '3D Viewer' }))
+      setWorkspace(current => loadCfdPostResults(current, names, includeB, comparisonOnly))
       onClose()
     }}>{comparisonOnly ? tr('Apply Comparison', '应用对比') : tr('Load Teaching Results', '载入教学结果')}</button></div>
   </div>

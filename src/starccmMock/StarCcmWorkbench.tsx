@@ -337,7 +337,10 @@ export function StarCcmWorkbench() {
             </div>
           </div>
           <p>{t(guide.instruction)}</p>
-          <details><summary>{t(['What to check', '观察要点'])}</summary><p>{t(guide.observation)}</p></details>
+          <details><summary>{t(['What to check', '观察要点'])}</summary>
+            <p className="scc-short-guide-instruction">{t(guide.instruction)}</p>
+            <p>{t(guide.observation)}</p>
+          </details>
         </section>}
 
         <section className="scc-graphics" aria-label="Graphics and Plots">
@@ -355,7 +358,8 @@ export function StarCcmWorkbench() {
           </div>
           <div className="scc-view-body" role="tabpanel" id="scc-active-viewport" aria-labelledby={'scc-tab-' + ui.view}>
             {ui.view === 'scalar' && <div className="scc-scalar-controls"><ScalarField model={model} language={ui.language} change={(value) => edit({ kind: 'scalar', value })}/></div>}
-            <StarCcmViewport model={model} view={ui.view} language={ui.language} selected={ui.selected} select={select} history={history}/>
+            <StarCcmViewport model={model} view={ui.view} language={ui.language} selected={ui.selected} select={select} history={history}
+              onImport={() => { edit({ kind: 'import' }); select('parts', 'geometry') }}/>
           </div>
         </section>
         <OutputConsole lines={lines} language={ui.language}/>

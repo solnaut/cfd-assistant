@@ -87,7 +87,8 @@
   padding: 4px 6px;
   white-space: nowrap;
 }
-.cp-appbar-actions button[aria-pressed='true'] { background: #18534f; color: white; border-color: #559b93; }
+.cp-appbar-actions button[aria-pressed='true'],
+.cp-appbar-actions .mobile-screen-controls button[aria-pressed='true'] { background: #18534f; color: white; border-color: #559b93; }
 .cp-appbar-actions select option { background: #203e4b; color: #eff9fc; }
 .cp-appbar-actions .cp-field-control span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .cp-appbar-actions .mobile-screen-controls svg { width: 15px; height: 15px; }
@@ -144,6 +145,8 @@
 .cp-stage button { color: #e2f0f2; background: #203f4d; border-color: #466474; font-size: 11px; }
 .cp-stage button[aria-pressed='true'] { color: #e2fff7; background: #1b5a55; border-color: #6bada3; }
 .cp-view-surface { flex: 1; min-height: 0; display: grid; align-items: center; overflow: auto; }
+.cp-empty-view { display: grid; justify-items: center; gap: 9px; padding: 12px; text-align: center; }
+.cp-empty-view .cp-primary { min-height: 34px; }
 .cp-field, .cp-chart { display: block; width: 100%; height: auto; max-height: 100%; }
 .cp-view-surface .cp-field { cursor: grab; touch-action: none; }
 .cp-view-surface .cp-field:active { cursor: grabbing; }
@@ -211,11 +214,35 @@
 }
 
 @media (max-width: 720px) {
-  .cp-workbench { min-height: 100dvh; height: auto; overflow: visible; }
+  .cp-workbench { min-height: 100dvh; height: auto; overflow: clip visible; }
+  .cp-appbar-actions { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+  .cp-stage .cp-view-tabs, .cp-coach-actions { min-width: 0; flex-wrap: wrap; }
   .cp-workspace { grid-template-columns: minmax(0, 1fr); }
   .cp-stage { grid-row: 1; min-height: 320px; }
   .cp-view-surface { min-height: 180px; }
   .cp-library-panel { max-height: 370px; }
   .cp-coach { align-items: stretch; flex-direction: column; }
-  .cp-coach-actions .cp-field-control { flex: 1; }
+  .cp-coach-actions .cp-field-control { flex: 1; min-width: 0; }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .cp-workbench { height: auto; min-height: 100dvh; overflow: visible; }
+  .cp-appbar { flex-wrap: nowrap; gap: 5px; padding: 4px 8px; }
+  .cp-appbar-main { flex: 1 1 0; }
+  .cp-appbar-actions { flex: 0 1 auto; flex-wrap: nowrap; gap: 3px; }
+  .cp-brand span { display: none; }
+  .cp-toolbar { padding: 3px 6px; scrollbar-width: none; }
+  .cp-toolbar .cp-command { flex-direction: row; max-width: none; padding: 3px 5px; white-space: nowrap; }
+  .cp-toolbar .cp-command svg { width: 15px; height: 15px; }
+  .cp-coach { flex-direction: row; align-items: center; gap: 5px; padding: 5px 10px; }
+  .cp-coach-copy { display: flex; align-items: center; min-width: 0; gap: 5px; }
+  .cp-coach-copy p { display: none; }
+  .cp-coach-copy h2 { font-size: 12px; }
+  .cp-coach-actions .cp-field-control { flex: 0 1 170px; min-width: 80px; }
+  .cp-coach-actions :is(button, select) { padding-block: 3px; }
+  .cp-workspace { grid-template-columns: 205px minmax(0, 1fr); gap: 5px; padding: 5px; }
+  .cp-library-panel { max-height: 350px; }
+  .cp-right { grid-column: 1 / -1; }
+  .cp-stage { grid-column: 2; grid-row: 1; }
+  .cp-view-surface { min-height: 255px; }
 }
