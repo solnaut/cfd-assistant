@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import {
   getNativeScreenState,
   isAndroidAppRuntime,
@@ -124,7 +124,8 @@ export function MobileFullscreenButton() {
     root.classList.toggle(focusViewClass, nativeState.immersive)
   }, [nativeState, root])
 
-  useEffect(() => {
+  // Escape must work from the first frame in which the focus-mode control is visible.
+  useLayoutEffect(() => {
     if (android || !focusView) return
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key !== 'Escape') return

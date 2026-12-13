@@ -86,6 +86,26 @@ describe('Mobile fullscreen', () => {
     expect(root).not.toHaveClass('mobile-focus-view')
   })
 
+  it('accepts Escape as soon as the fallback control is visible, before passive effects flush', async () => {
+    Object.defineProperty(root, 'requestFullscreen', {
+      configurable: true, value: vi.fn().mockRejectedValue(new Error('Fullscreen unavailable')),
+    })
+    render(<MobileFullscreenButton />)
+    const enter = screen.getByRole('button', { name: '全屏' })
+    const exited = new Promise<boolean>(resolve => {
+      const observer = new MutationObserver(() => {
+        if (enter.getAttribute('aria-label') !== '退出专注') return
+        observer.disconnect()
+        fireEvent.keyDown(window, { key: 'Escape' })
+        resolve(!root.classList.contains('mobile-focus-view'))
+      })
+      observer.observe(enter, { attributes: true, attributeFilter: ['aria-label'] })
+    })
+    fireEvent.click(enter)
+    expect(await exited).toBe(true)
+    expect(screen.getByRole('button', { name: '全屏' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
   it('locks Android landscape and controls immersive fullscreen through ScreenControl', async () => {
     native.platform.mockReturnValue('capacitor-android')
     const initial = { orientation: 'portrait', mode: 'auto', immersive: false }

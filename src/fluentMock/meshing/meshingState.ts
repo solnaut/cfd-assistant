@@ -633,10 +633,8 @@ export function buildMeshingToSolutionHandoff(
     dimension: state.dimension,
     doublePrecision: state.doublePrecision,
     processes: state.processes,
-    boundarySummary: state.boundaries.map((row) => ({
-      name: row.name,
-      type: row.type,
-    })),
+    boundarySummary: state.boundaries.map(({ name, type }) => ({ name, type })),
+    cellZoneSummary: state.regions.filter(row => row.type !== 'dead').map(({ name, type }) => ({ name, type })),
   }
 }
 

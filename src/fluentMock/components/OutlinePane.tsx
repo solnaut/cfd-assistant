@@ -12,6 +12,7 @@ import {
 import type { FluentMockControl, FluentMockTreeSection } from '../fluentTypes'
 import { extraBoundaryControls } from '../data/boundaryBranches'
 import { isDialogControlVisible } from '../state/fluentDialogView'
+import { transferredZones } from '../state/fluentTransferredZones'
 
 interface TreeSubNode {
   id: string
@@ -35,6 +36,14 @@ function getTreeSubNodes(
   simState: FluentSimState,
   label: FluentLabel,
 ): TreeSubNode[] {
+  if (simState.meshInfo.transferredFromMeshing &&
+    (nodeId === 'tree-boundary-conditions' || nodeId === 'tree-cell-zone-conditions')) {
+    return transferredZones(simState.meshInfo, nodeId === 'tree-boundary-conditions' ? 'boundary' : 'cell')
+      .map(zone => ({
+        id: zone.id, label: zone.name, badge: zone.type,
+        targetControlId: zone.targetControlId, boundary: zone.boundary,
+      }))
+  }
   switch (nodeId) {
     case 'tree-models':
       return [
@@ -638,6 +647,9 @@ export function OutlinePane({
                                 key={sub.id}
                                 type="button"
                                 data-fluent-control={sub.id}
+                                aria-label={sub.id.startsWith('handoff-') ? `${sub.label} ${sub.badge}` : undefined}
+                                disabled={!sub.targetControlId}
+                                title={sub.targetControlId ? sub.label : '未映射的分区类型，仅查看'}
                                 className={
                                   'fluent-tree-subnode' +
                                   (activeControlId === sub.targetControlId && selectedSubNodeId === sub.id

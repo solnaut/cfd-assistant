@@ -80,7 +80,13 @@ export interface FluentSimState {
   dimension: FluentDimension
   doublePrecision: boolean
   processes: number
+  /** Tracks completion of the scale and negative-volume exercise, not mesh validity. */
+  meshChecked: boolean
   meshInfo: {
+    boundarySummary?: MeshingToSolutionHandoff['boundarySummary']
+    cellZoneSummary?: MeshingToSolutionHandoff['cellZoneSummary']
+    source?: 'Ansys Meshing' | 'Fluent Meshing'
+    zoneSettings?: Record<string, Record<string, string | boolean>>
     transferredFromMeshing: boolean
     meshType: string
     cellCount: number
@@ -337,6 +343,7 @@ export type FluentSimAction =
   | { type: 'RUN_MESH_QUALITY' }
   | { type: 'DISPLAY_MESH' }
   | { type: 'RUN_CASE_CHECK' }
+  | { type: 'SAVE_ZONE_SETTINGS'; zoneId: string; name: string; values: Record<string, string | boolean> }
   | { type: 'RUN_INITIALIZE'; method?: 'hybrid' | 'standard' }
   | { type: 'RUN_FMG_INITIALIZE' }
   | { type: 'RESET_INITIALIZATION' }
@@ -420,6 +427,7 @@ export function createInitialFluentSimState(): FluentSimState {
     dimension: '3d',
     doublePrecision: true,
     processes: 4,
+    meshChecked: false,
     meshInfo: {
       transferredFromMeshing: false,
       meshType: 'poly-hexcore',
@@ -633,7 +641,7 @@ export function createInitialFluentSimState(): FluentSimState {
       {
         id: 2,
         kind: 'output',
-        text: 'Zones: fluid-domain (18,420 cells), velocity-inlet, mass-flow-inlet, pressure-outlet, wall-heated, symmetry-plane.',
+        text: '[课程示例] Zones: fluid-domain (18,420 cells), velocity-inlet, mass-flow-inlet, pressure-outlet, wall-heated, symmetry-plane.',
       },
       {
         id: 3,
@@ -759,12 +767,21 @@ export function fluentSimReducer(
       }
 
       const h = action.handoff
+      // Older Ansys Meshing handoffs carry bodies alongside named faces.
+      const isBody = (row: MeshingToSolutionHandoff['boundarySummary'][number]) => ['fluid', 'solid'].includes(row.type.toLowerCase())
+      const boundarySummary = h.boundarySummary.filter(row => !isBody(row))
+      const cellZoneSummary = [...h.boundarySummary.filter(isBody), ...(h.cellZoneSummary ?? []).filter(isBody)]
+      const source = h.source === 'ansys-meshing' ? 'Ansys Meshing' : 'Fluent Meshing'
       return {
         ...state,
         dimension: h.dimension,
         doublePrecision: h.doublePrecision,
         processes: h.processes,
+        meshChecked: false,
         meshInfo: {
+          boundarySummary,
+          cellZoneSummary,
+          source,
           transferredFromMeshing: true,
           meshType: h.meshType,
           cellCount: h.cellCount,
@@ -780,7 +797,11 @@ export function fluentSimReducer(
           },
           {
             kind: 'output',
-            text: `Transferred boundary zones: ${h.boundarySummary.map((b) => `${b.name}(${b.type})`).join(', ')}.`,
+            text: `Transferred boundary zones: ${boundarySummary.map(b => `${b.name}(${b.type})`).join(', ') || '未提供'}.`,
+          },
+          {
+            kind: 'output',
+            text: `Transferred cell zones: ${cellZoneSummary.map(b => `${b.name}(${b.type})`).join(', ') || '未提供'}.`,
           },
         ]),
       }
@@ -979,21 +1000,18 @@ export function fluentSimReducer(
     }
 
     case 'RUN_MESH_CHECK': {
-      return {
-        ...state,
-        viewportTab: 'mesh',
-        ...appendLogs(state, [
-          { kind: 'command', text: '> /mesh/check' },
-          {
-            kind: 'output',
-            text: 'Domain Extents: x=[-0.2, 0.4] m, y=[-0.2, 0.25] m, z=[-0.05, 0.05] m',
-          },
-          {
-            kind: 'success',
-            text: `Volume statistics (${state.meshInfo.cellCount.toLocaleString()} cells): minimum volume = 1.42e-09 m³ (> 0). Mesh check complete (Teaching Demo).`,
-          },
-        ]),
-      }
+      const { domainExtents, negativeVolume, connectivity } = state.meshCheckOptions
+      const meshChecked = domainExtents && negativeVolume
+      const entries: Array<Omit<ConsoleEntry, 'id'>> = [{ kind: 'command', text: '> /mesh/check' }]
+      if (domainExtents) entries.push({ kind: 'output', text: state.meshInfo.transferredFromMeshing || state.sessionFiles.mesh || state.sessionFiles.case
+        ? 'Domain Extents: 教学交接不含节点坐标，请在 Fluent 中核对实际尺寸和单位。'
+        : 'Domain Extents (示例): x=[-0.2, 0.4] m, y=[-0.2, 0.25] m' + (state.dimension === '3d' ? ', z=[-0.05, 0.05] m' : '') })
+      if (negativeVolume) entries.push({ kind: 'output', text: 'Negative Volume: 请在真实网格报告中确认最小单元体积为正；此处不读取单元体积。' })
+      if (connectivity) entries.push({ kind: 'output', text: 'Connectivity: 此处没有网格拓扑，请在 Fluent 中复查连通性。' })
+      entries.push(meshChecked
+        ? { kind: 'success', text: 'Mesh check complete (Teaching Demo). 已演练域尺度与负体积检查，不代表实际网格合格。' }
+        : { kind: 'warning', text: 'Mesh Check: 请同时勾选 Domain Extents 和负体积检查后再执行，完成本例演练。' })
+      return { ...state, meshChecked, viewportTab: 'mesh', ...appendLogs(state, entries) }
     }
 
     case 'RUN_MESH_QUALITY': {
@@ -1023,24 +1041,20 @@ export function fluentSimReducer(
       }
     }
 
-    case 'RUN_CASE_CHECK': {
-      const notes: string[] = [
-        `Mesh: ${state.meshInfo.cellCount.toLocaleString()} cells (${state.meshInfo.meshType}), Min Ortho=${state.meshInfo.minOrthogonalQuality}.`,
-        `Models: Viscous=${formatViscousBadge(state.viscousModel)}, Energy=${state.energyEnabled ? 'On' : 'Off'}, Multiphase=${state.multiphaseModel}.`,
-        state.initialization.isInitialized
-          ? 'Initialization: Initialized and ready.'
-          : 'Recommendation: Run Hybrid or Standard Initialization before Calculate.',
-      ]
+    case 'RUN_CASE_CHECK':
+      return { ...state, ...appendLogs(state, caseCheckEntries(state)) }
+
+    case 'SAVE_ZONE_SETTINGS': {
+      const { zoneId, name, values } = action
+      const match = /^handoff-(boundary|cell)-(\d+)$/.exec(zoneId)
+      if (!match || !state.meshInfo.transferredFromMeshing) return state
+      const zones = match[1] === 'boundary' ? state.meshInfo.boundarySummary : state.meshInfo.cellZoneSummary
+      if (zones?.[Number(match[2])]?.name !== name) return state
+      const saved = state.meshInfo.zoneSettings ?? {}
       return {
         ...state,
-        ...appendLogs(state, [
-          { kind: 'command', text: '> /solve/check-case' },
-          ...notes.map((text) => ({ kind: 'output' as const, text })),
-          {
-            kind: 'success',
-            text: '[Teaching Demo] Check Case completed with 0 critical errors.',
-          },
-        ]),
+        meshInfo: { ...state.meshInfo, zoneSettings: { ...saved, [zoneId]: { ...saved[zoneId], ...values } } },
+        ...appendLogs(state, [{ kind: 'info', text: `[Teaching Demo] ${name}: 主窗设置已保存在本次会话，不改动课程示例或上游网格。` }]),
       }
     }
 
@@ -1356,6 +1370,8 @@ export function fluentSimReducer(
       return {
         ...state,
         ...(replacesGeometry ? {
+          meshChecked: false,
+          meshInfo: createInitialFluentSimState().meshInfo,
           createdSurfaces: [],
           reportDefinitions: replaceMesh ? state.reportDefinitions : {},
           reportOutputs: replaceMesh ? state.reportOutputs : {},
@@ -1583,6 +1599,7 @@ export function fluentSimReducer(
       return {
         ...state,
         viewportTab: 'mesh',
+        meshChecked: false,
         meshInfo: {
           ...state.meshInfo,
           minOrthogonalQuality: nextOrtho,
@@ -1605,6 +1622,7 @@ export function fluentSimReducer(
       return {
         ...state,
         viewportTab: 'mesh',
+        meshChecked: false,
         meshInfo: {
           ...state.meshInfo,
           meshType: 'polyhedra',
@@ -1644,6 +1662,7 @@ export function fluentSimReducer(
       return {
         ...state,
         viewportTab: 'mesh',
+        meshChecked: false,
         meshInfo: {
           ...state.meshInfo,
           cellCount: nextCells,
@@ -1677,8 +1696,11 @@ export function fluentSimReducer(
         'source-udf': ['> /define/user-defined/source-hook', 'Checked cell-zone source UDF hook bindings (Momentum & Energy source terms ready).'],
       }
       const [cmd, text] = messages[action.operation]
+      const editsMesh = ['merge', 'separate-cells', 'separate-faces', 'delete', 'replace', 'append'].includes(action.operation)
       return {
         ...state,
+        meshChecked: editsMesh ? false : state.meshChecked,
+        meshInfo: editsMesh ? { ...state.meshInfo, boundarySummary: [], cellZoneSummary: [], zoneSettings: {} } : state.meshInfo,
         ...appendLogs(state, [{ kind: 'command', text: cmd }, { kind: 'success', text: `[Teaching Demo] ${text}` }]),
       }
     }
@@ -2681,9 +2703,9 @@ function applyControlValue(
     case 'units-temperature':
       return { ...state, units: { ...state.units, temperature: str } }
     case 'mesh-scale-factor':
-      return { ...state, meshScale: { ...state.meshScale, factor: str } }
+      return { ...state, meshChecked: state.meshChecked && str === state.meshScale.factor, meshScale: { ...state.meshScale, factor: str } }
     case 'mesh-scale-units':
-      return { ...state, meshScale: { ...state.meshScale, targetUnit: str } }
+      return { ...state, meshChecked: state.meshChecked && str === state.meshScale.targetUnit, meshScale: { ...state.meshScale, targetUnit: str } }
     case 'mesh-display-surfaces':
       return { ...state, meshDisplay: { ...state.meshDisplay, surfaces: str } }
     case 'mesh-display-edges':
@@ -2798,6 +2820,132 @@ export function validateFileOperation(state: FluentSimState, dialog: FluentMockD
     if (!Number.isInteger(frequency) || frequency < 1) return 'Enter a positive whole-number export interval.'
   }
   return ''
+}
+
+// Accept an optional displayed SI suffix, not arbitrary text after a numeric prefix.
+function finiteSetting(value: string, unit?: RegExp) {
+  const number = (unit ? value.trim().replace(unit, '') : value).trim()
+  return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(number) && Number.isFinite(Number(number))
+}
+
+// A teaching preflight checks only state the workbench owns. It never runs the solver.
+function caseCheckEntries(state: FluentSimState): Array<Omit<ConsoleEntry, 'id'>> {
+  const entries: Array<Omit<ConsoleEntry, 'id'>> = []
+  const selected = (item: string) => getControlChecked(state, 'cc-check-' + item, true)
+  const report = (text: string, issue = false) => entries.push({ kind: issue ? 'warning' : 'output', text })
+  const mesh = state.meshInfo
+  const fileOnly = Boolean(state.sessionFiles.case || state.sessionFiles.mesh) && !mesh.transferredFromMeshing
+
+  if (selected('quality')) {
+    const { cellCount, minOrthogonalQuality, maxSkewness } = mesh
+    const invalid = !Number.isSafeInteger(cellCount) || cellCount <= 0 ||
+      ![minOrthogonalQuality, maxSkewness].every(value => value >= 0 && value <= 1)
+    if (fileOnly) report('Mesh Quality: 仅读取了教学文件名，没有网格统计。请在 Fluent 中执行 Report Quality。', true)
+    else if (invalid) report('Mesh Quality: 单元数或质量统计无效，请返回 Meshing 核对当前网格。', true)
+    else report(`Mesh Quality: ${cellCount.toLocaleString()} cells，Min Ortho=${minOrthogonalQuality}，Max Skewness=${maxSkewness}（教学统计，不判定网格是否合格）。`)
+  }
+  if (selected('min-vol')) {
+    report(state.meshChecked
+      ? 'Minimum Cell Volume: 已演练 Mesh Check，真实单元体积需在 Fluent 网格报告中核对。'
+      : 'Minimum Cell Volume: 请运行 Mesh Check，勾选域尺度和负体积检查；本工作台不读取真实单元体积。', !state.meshChecked)
+  }
+  if (selected('models')) {
+    const paused = [
+      !state.controls.flowEquationEnabled && 'Flow',
+      state.energyEnabled && !state.controls.energyEquationEnabled && 'Energy',
+    ].filter(Boolean)
+    const models = `Viscous=${formatViscousBadge(state.viscousModel)}，Energy=${state.energyEnabled ? 'On' : 'Off'}，Multiphase=${state.multiphaseModel}`
+    report('Models: ' + models + (paused.length ? `。请在 Solution Controls 确认是否有意暂停 ${paused.join('、')} 方程。` : ''), paused.length > 0)
+  }
+  if (selected('materials')) {
+    const { materials, cellZoneMaterial } = state
+    const fields: string[] = []
+    if (materials.densityMethod === 'constant' && !finiteSetting(materials.density, /kg\/m(?:³|\^?3)$/)) fields.push('Density')
+    if (state.viscousModel !== 'inviscid' && materials.viscosityMethod === 'constant' &&
+      !finiteSetting(materials.viscosity, /Pa[·* ]?s$/)) fields.push('Viscosity')
+    if (state.energyEnabled && !finiteSetting(materials.thermalConductivity, /W\/\(m[·* ]?K\)$/)) fields.push('Thermal Conductivity')
+    if (mesh.transferredFromMeshing) {
+      const defaults = createInitialFluentSimState()
+      let needsReview = !mesh.cellZoneSummary?.length
+      const assignments = mesh.cellZoneSummary?.map((zone, index) => {
+        const saved = mesh.zoneSettings?.['handoff-cell-' + index]
+        const solid = zone.type.toLowerCase() === 'solid'
+        const material = saved?.[solid ? 'cell-zone-solid-material' : 'cell-zone-fluid-material']
+          ?? (solid ? defaults.cellZoneSolidMaterial : defaults.cellZoneMaterial)
+        const valid = (solid ? materials.solids : materials.fluids).includes(String(material))
+        if (!saved || !valid) needsReview = true
+        return zone.name + ' → ' + (!saved ? '未应用' : String(material) + (valid ? '' : '（材料列表中未找到）'))
+      }).join('、')
+      const note = needsReview ? '请在 Cell Zone Conditions 逐区核对并应用教学材料。' : '仅核对本次会话已应用的教学设置。'
+      const properties = fields.length ? '请在 Materials → Fluid 中核对示例字段：' + fields.join('、') + '。' : ''
+      report('Materials: ' + (assignments || '未提供体区清单') + '。' + note + properties, needsReview || fields.length > 0)
+    } else if (!materials.fluids.includes(cellZoneMaterial)) report('Materials: 请在 Cell Zone Conditions 为流体区域选择已有的流体材料。', true)
+    else if (fields.length) report(`Materials: 请在 Materials → Fluid 中核对 ${fields.join('、')}，使用有限数值或示例 SI 格式。`, true)
+    else report(`Materials: fluid-domain → ${cellZoneMaterial}。仅核对材料分配与示例字段，不验证物性数据。`)
+  }
+  if (selected('zones') || selected('bc-balance')) {
+    const zones = mesh.boundarySummary ?? (fileOnly ? [] : [
+      { name: 'velocity-inlet', type: 'velocity-inlet' }, { name: 'mass-flow-inlet', type: 'mass-flow-inlet' },
+      { name: 'pressure-outlet', type: 'pressure-outlet' }, { name: 'wall-heated', type: 'wall' },
+      { name: state.boundaries.symmetry.name, type: 'symmetry' },
+    ])
+    if (selected('zones')) {
+      const names = [...zones, ...(mesh.cellZoneSummary ?? [])].map(zone => zone.name.trim())
+      const badNames = names.includes('') || new Set(names).size !== names.length
+      if (!zones.length) report('Zones: 缺少区域清单，请检查 Meshing 的边界交接或在 Fluent 中确认。', true)
+      else if (badNames) report('Zones: 区域名为空或重复，请回到 Meshing 核对命名。', true)
+      else {
+        const cells = mesh.cellZoneSummary?.map(zone => `${zone.name} (${zone.type})`).join('、')
+        report('Zones: ' + zones.map(zone => `${zone.name} (${zone.type})`).join('、') +
+          (mesh.transferredFromMeshing ? '；体区：' + (cells || '未提供') : ''))
+      }
+    }
+    if (selected('bc-balance')) {
+      const types = zones.map(zone => zone.type.trim().toLowerCase())
+      const inlets = types.filter(type => type === 'inlet' || type.endsWith('-inlet')).length
+      const outlets = types.filter(type => type === 'outlet' || type.endsWith('-outlet') || type === 'outflow').length
+      const missing = !inlets || !outlets
+      report(`Inlet/Outlet: 入口 ${inlets}，出口 ${outlets}。` + (missing
+        ? '若为贯通流道，请复核 Boundary Conditions 中的区域类型；封闭域不要求进出口。'
+        : '只统计区域类型，不代表质量守恒。'), missing)
+    }
+  }
+  if (selected('disc')) {
+    const { error } = runSettings(state)
+    const controls = state.controls
+    const factors: Record<string, string> = getControlChecked(state, 'methods-is-coupled')
+      ? { Pressure: getControlValue(state, 'controls-exp-pressure', '0.5'), Momentum: getControlValue(state, 'controls-exp-momentum', '0.5') }
+      : { Pressure: controls.pressureUrf, Momentum: controls.momentumUrf }
+    factors.Density = controls.densityUrf
+    factors['Body Forces'] = controls.bodyForcesUrf
+    factors['Turbulent Viscosity'] = controls.turbViscosityUrf
+    if (getControlChecked(state, 'viscous-has-tke')) factors['Turbulent Kinetic Energy'] = controls.tkeUrf
+    if (getControlChecked(state, 'viscous-has-omega')) factors['Specific Dissipation Rate'] = controls.omegaUrf
+    if (getControlChecked(state, 'viscous-has-epsilon')) factors['Turbulent Dissipation Rate'] = getControlValue(state, 'controls-urf-epsilon', '0.8')
+    if (getControlChecked(state, 'viscous-has-nut')) factors['Modified Turbulent Viscosity'] = getControlValue(state, 'controls-urf-nut', '0.8')
+    if (state.energyEnabled) factors.Energy = controls.energyUrf
+    const invalid = Object.keys(factors).filter(name => !finiteSetting(factors[name]))
+    if (error) report('Run Calculation: ' + error, true)
+    else if (invalid.length) report(`Solution Controls: 请为 ${invalid.join('、')} 松弛因子输入有限数值。`, true)
+    else report(`Solver: ${state.timeFormulation}，${state.solverType === 'density-based' ? 'Density-Based' : state.methods.coupling}，Momentum=${state.methods.momentum}。请结合算例确认离散格式。`)
+  }
+  if (selected('init')) {
+    if (state.initialization.isInitialized) report('Initialization: 已完成教学初始化。')
+    else if (state.sessionFiles.data) report('Initialization: 已载入教学 Data，继续计算前请确认数据与当前 Case 匹配。')
+    else report('Initialization: 流场尚未初始化。请到 Initialization 选择 Hybrid 或 Standard，再点 Initialize。', true)
+  }
+
+  const warnings = entries.filter(entry => entry.kind === 'warning').length
+  return [
+    { kind: 'command', text: '> /solve/check-case' },
+    ...entries,
+    {
+      kind: warnings || !entries.length ? 'warning' : 'success',
+      text: '[Case Check] ' + (entries.length
+        ? `Check Case completed (Teaching Demo) · 已检查 ${entries.length} 项，${warnings} 项有提示。只核对教学设置，不验证真实网格或收敛。`
+        : '请至少勾选一项再运行检查。'),
+    },
+  ]
 }
 
 function runSettings(state: FluentSimState, override?: number) {

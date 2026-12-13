@@ -131,6 +131,7 @@ export interface MeshingToSolutionHandoff {
   doublePrecision: boolean
   processes: number
   boundarySummary: MeshingBoundarySummaryItem[]
+  cellZoneSummary?: MeshingBoundarySummaryItem[]
 }
 
 const HANDOFF_STORAGE_KEY = 'cfd_assistant_meshing_to_solution_handoff_v1'
@@ -152,6 +153,13 @@ export function saveMeshingHandoff(handoff: MeshingToSolutionHandoff): void {
   }
 }
 
+function zoneSummary(rows: unknown): MeshingBoundarySummaryItem[] {
+  if (!Array.isArray(rows)) return []
+  return rows.flatMap(row =>
+    typeof row?.name === 'string' && row.name.trim() && typeof row.type === 'string' && row.type.trim()
+      ? [{ name: row.name.trim(), type: row.type.trim() }] : [])
+}
+
 export function consumeMeshingHandoff(): MeshingToSolutionHandoff | null {
   try {
     const raw = window.sessionStorage.getItem(HANDOFF_STORAGE_KEY)
@@ -171,11 +179,8 @@ export function consumeMeshingHandoff(): MeshingToSolutionHandoff | null {
       dimension: parsed.dimension === '2d' ? '2d' : '3d',
       doublePrecision: typeof parsed.doublePrecision === 'boolean' ? parsed.doublePrecision : true,
       processes: validCount(parsed.processes, 4, 1, 64),
-      boundarySummary: Array.isArray(parsed.boundarySummary)
-        ? parsed.boundarySummary.filter((row) =>
-          typeof row?.name === 'string' && Boolean(row.name.trim()) &&
-          typeof row.type === 'string' && Boolean(row.type.trim()))
-        : [],
+      boundarySummary: zoneSummary(parsed.boundarySummary),
+      cellZoneSummary: zoneSummary(parsed.cellZoneSummary),
     }
   } catch {
     return null

@@ -9,11 +9,14 @@ import { ControlRenderer } from './components/ControlRenderer'
 import { DialogStack, type OpenDialogEntry } from './components/DialogStack'
 import { ExplanationPane } from './components/ExplanationPane'
 import { OutlinePane } from './components/OutlinePane'
+import { TransferredZones } from './components/TransferredZones'
+import { previewZone, transferredZones, zoneListText, type TransferredZone } from './state/fluentTransferredZones'
 import { MobileWorkbenchPanes, type MobileWorkbenchPane } from './components/MobileWorkbenchPanes'
 import { fluentExplanationById } from './fluentExplanations'
 import { labelIn, type FluentLabel, type FluentLanguage } from './fluentLanguage'
 import { fluentMockLayout as layout } from './fluentLayoutData'
 import { troubleshootingCases, walkthroughSteps } from './fluentTeachingExtras'
+import { checkStep, createLesson, firstMissingStep, reduceLesson } from './state/fluentWalkthrough'
 import {
   OPEN_GLOBAL_SEARCH_EVENT,
   WORKBENCH_LOCATE_EVENT,
@@ -281,11 +284,8 @@ export default function FluentSolverMock() {
   const navigate = useNavigate()
   const location = useLocation()
   const [initialResolved] = useState(() => resolveInitialLocation(location.search))
-  const [simState, dispatch] = useReducer(
-    fluentSimReducer,
-    undefined,
-    createInitialFluentSimState,
-  )
+  const [lesson, dispatch] = useReducer(reduceLesson, undefined, createLesson)
+  const { simState } = lesson
   const [language, setLanguage] = useState<FluentLanguage>(() =>
     Object.keys(parseLauncherParams(location.search)).length > 0
       ? readLauncherPreferences().language
@@ -300,6 +300,7 @@ export default function FluentSolverMock() {
   )
   const [filterText, setFilterText] = useState('')
   const [boundaryFilter, setBoundaryFilter] = useState('')
+  const [cellFilter, setCellFilter] = useState('')
   const [expandedSections, setExpandedSections] = useState(
     () => initialResolved.expandedSections,
   )
@@ -342,15 +343,22 @@ export default function FluentSolverMock() {
     layout.taskPanels.find((item) => item.id === panelId) ??
     layout.taskPanels[0]
   const topDialog = dialogs.at(-1)
+  const rootDialog = dialogs[0]
+  const zoneDialog = rootDialog?.zone && dialogById.get(rootDialog.id)
+  const dialogState = zoneDialog && rootDialog.zone
+    ? previewZone(simState, rootDialog.zone, zoneDialog, rootDialog.zoneDraft)
+    : simState
+  const zoneKind = !simState.meshInfo.transferredFromMeshing ? null
+    : panel.id === 'boundary-panel' ? 'boundary' : panel.id === 'cell-zone-panel' ? 'cell' : null
   const activeControl = controlById.get(activeControlId)
   const activeOptionValue = activeControl?.controlType === 'select'
-    ? getControlValue(simState, activeControl.valueId ?? activeControl.id, activeControl.value ?? '')
+    ? getControlValue(dialogState, activeControl.valueId ?? activeControl.id, activeControl.value ?? '')
     : undefined
   const activeOwner = dialogById.get(activeControl?.parentId ?? '')
   const parentPrerequisites = activeControl && activeOwner
-    ? locateDialogControl(activeOwner, activeControl, simState, layout.quickSearchControl.id).prerequisites : []
+    ? locateDialogControl(activeOwner, activeControl, dialogState, layout.quickSearchControl.id).prerequisites : []
   const prerequisites = activeControl
-    ? [...new Map([...unmetControlConditions(activeControl, activeOwner, simState), ...parentPrerequisites].map((item) => [item.controlId, item])).values()] : []
+    ? [...new Map([...unmetControlConditions(activeControl, activeOwner, dialogState), ...parentPrerequisites].map((item) => [item.controlId, item])).values()] : []
   const explanation = fluentExplanationById.get(
     activeControl?.explanationId ?? '',
   )
@@ -414,8 +422,6 @@ export default function FluentSolverMock() {
       case 'ribbon-stop-transcript':
         dispatch({ type: 'STOP_RECORDING', kind: control.id === 'ribbon-stop-journal' ? 'journal' : 'transcript' })
         break
-      case 'ribbon-mesh-check':
-      case 'general-check':
       case 'mesh-check-run':
         dispatch({ type: 'RUN_MESH_CHECK' })
         break
@@ -433,8 +439,7 @@ export default function FluentSolverMock() {
       case 'ribbon-physics-gravity':
         dispatch({ type: 'SET_CONTROL_VALUE', controlId: 'general-gravity-enable', value: !simState.gravityEnabled })
         break
-      case 'run-check-case':
-      case 'ribbon-check-case':
+      case 'cc-run-btn':
         dispatch({ type: 'RUN_CASE_CHECK' })
         break
       case 'ribbon-run-steady':
@@ -839,24 +844,6 @@ export default function FluentSolverMock() {
       case 'results-summary':
         dispatch({ type: 'RUN_CASE_SUMMARY' })
         break
-      case 'cc-run-btn': {
-        const checks = [
-          getControlChecked(simState, 'cc-check-quality', true) ? `Mesh Quality (Min Ortho=${simState.meshInfo.minOrthogonalQuality})` : null,
-          getControlChecked(simState, 'cc-check-models', true) ? `Models (${formatViscousBadge(simState.viscousModel)})` : null,
-          getControlChecked(simState, 'cc-check-materials', true) ? `Materials (${simState.cellZoneMaterial})` : null,
-          getControlChecked(simState, 'cc-check-zones', true) ? 'Zones & BC Pairing' : null,
-          getControlChecked(simState, 'cc-check-disc', true) ? `Discretization (${simState.methods.coupling})` : null,
-          getControlChecked(simState, 'cc-check-init', true) ? `Initialized=${simState.initialization.isInitialized ? 'Yes' : 'No'}` : null,
-        ].filter(Boolean)
-        dispatch({
-          type: 'APPEND_CONSOLE',
-          entries: [
-            { kind: 'command', text: '> /solve/case-check' },
-            { kind: simState.initialization.isInitialized ? 'success' : 'warning', text: `[Case Check] Verified ${checks.join(' | ')}.` },
-          ],
-        })
-        break
-      }
       case 'mi-info-print-size':
         dispatch({
           type: 'APPEND_CONSOLE',
@@ -877,7 +864,7 @@ export default function FluentSolverMock() {
             { kind: 'command', text: '> /mesh/zone-info' },
             {
               kind: 'output',
-              text: `[Mesh Info: ${filter}] Cell zones: fluid-domain (${simState.cellZoneMaterial}) | Boundary zones: velocity-inlet, pressure-outlet, wall-heated, symmetry-plane.`,
+              text: zoneListText(simState, filter),
             },
           ],
         })
@@ -1461,6 +1448,13 @@ export default function FluentSolverMock() {
     }
   }
 
+  function openTransferredZone(zone: TransferredZone, openerId: string) {
+    const target = controlById.get(zone.targetControlId)
+    if (!target?.dialogId) return
+    activate(target, false, openerId)
+    setDialogs([{ ...dialogEntry(target.dialogId, openerId, target.dialogTab), zone }])
+  }
+
   function locateById(controlId: string) {
     const control = controlById.get(controlId)
     if (control) activate(control, true)
@@ -1539,11 +1533,13 @@ export default function FluentSolverMock() {
     control: FluentMockControl,
     value: string | boolean,
   ) {
-    dispatch({
-      type: 'SET_CONTROL_VALUE',
-      controlId: control.valueId ?? control.id,
-      value,
-    })
+    const controlId = control.valueId ?? control.id
+    if (zoneDialog && topDialog === rootDialog && zoneDialog.controls.some(item => item.id === control.id)) {
+      setDialogs(items => items.map((entry, index) => index === 0
+        ? { ...entry, zoneDraft: { ...entry.zoneDraft, [controlId]: value } } : entry))
+    } else {
+      dispatch({ type: 'SET_CONTROL_VALUE', controlId, value })
+    }
     const child = typeof value === 'string' ? control.optionDialogs?.[value] : undefined
     if (child && dialogs.at(-1)?.id === control.parentId) {
       setDialogs((items) => [...items, dialogEntry(child, control.id)])
@@ -1552,6 +1548,11 @@ export default function FluentSolverMock() {
   }
 
   const currentStep = walkthroughSteps[simState.walkthroughStep]
+  const check = checkStep(lesson)
+  const lastStep = currentStep.id === walkthroughSteps.length - 1
+  const missing = firstMissingStep(simState)
+  const needsReview = lastStep && missing !== undefined && missing !== currentStep.id
+  const browseStep = (step: number) => dispatch({ type: 'SET_WALKTHROUGH_STEP', step })
 
   return (
     <section
@@ -1620,6 +1621,9 @@ export default function FluentSolverMock() {
             type="button"
             onClick={() => {
               dispatch({ type: 'RESET_CASE' })
+              setBoundaryFilter('')
+              setCellFilter('')
+              setFilterText('')
               setDialogs([])
             }}
           >
@@ -1708,37 +1712,59 @@ export default function FluentSolverMock() {
       </div>
 
       {showWalkthrough ? (
-        <div className="fluent-walkthrough-bar" lang="zh-CN">
+        <section className="fluent-walkthrough-bar" lang="zh-CN" aria-label="弯管传热演练">
           <div className="fluent-walkthrough-copy">
-            <span className="fluent-walkthrough-badge">
-              步骤 {simState.walkthroughStep + 1} / {walkthroughSteps.length}
-            </span>
-            <strong>{currentStep.title}</strong>
-            <span>{currentStep.instruction}</span>
+            <div className="fluent-walkthrough-choice">
+              <span className="fluent-walkthrough-badge">
+                已确认 {simState.completedWalkthroughSteps.length} / {walkthroughSteps.length}
+              </span>
+              <select
+                className="fluent-walkthrough-step"
+                aria-label="浏览演练步骤"
+                value={currentStep.id}
+                onChange={(event) => browseStep(Number(event.target.value))}
+              >
+                {walkthroughSteps.map(step => (
+                  <option key={step.id} value={step.id}>
+                    {simState.completedWalkthroughSteps.includes(step.id) ? '✓ ' : ''}{step.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="fluent-walkthrough-feedback" aria-live="polite">
+              <strong className="fluent-walkthrough-status" data-kind={check.kind}>
+                {check.kind === 'blocked' ? '待操作' : check.kind === 'manual' ? '手动核对' : '已满足练习条件'}
+              </strong>
+              <span>{check.hint}</span>
+              <small>{check.why}</small>
+            </div>
           </div>
           <div className="fluent-walkthrough-actions">
-            <button
-              type="button"
-              className="primary"
-              onClick={() => locateById(currentStep.controlId)}
-            >
+            <button type="button" onClick={() => locateById(check.target ?? currentStep.controlId)}>
               定位该控件
             </button>
-            <button
-              type="button"
-              onClick={() =>
-                dispatch({
-                  type: 'MARK_WALKTHROUGH_STEP',
-                  step: simState.walkthroughStep,
-                })
-              }
-            >
-              {simState.walkthroughStep < walkthroughSteps.length - 1
-                ? '完成并下一步'
-                : '已完成演练'}
-            </button>
+            {check.alternative && (
+              <button type="button" onClick={() => locateById(check.alternative!.target)}>
+                {check.alternative.label}
+              </button>
+            )}
+            {needsReview && (
+              <button type="button" onClick={() => browseStep(missing)}>补核第 {missing + 1} 步</button>
+            )}
+            {lastStep && missing === undefined ? (
+              <strong role="status">已完成演练</strong>
+            ) : (
+              <button
+                type="button"
+                className="primary"
+                disabled={check.kind === 'blocked' || needsReview}
+                onClick={() => dispatch({ type: 'MARK_WALKTHROUGH_STEP', step: currentStep.id })}
+              >
+                {lastStep ? '完成演练' : check.kind === 'manual' ? '已核对，下一步' : '确认并下一步'}
+              </button>
+            )}
           </div>
-        </div>
+        </section>
       ) : (
         <div style={{ display: 'none' }} aria-hidden="true" />
       )}
@@ -1883,6 +1909,12 @@ export default function FluentSolverMock() {
             }
           }}
           onSubNodeDoubleClick={({ targetControlId, boundary, id, surfaceName }) => {
+            if (id.startsWith('handoff-')) {
+              const kind = id.startsWith('handoff-cell-') ? 'cell' : 'boundary'
+              const zone = transferredZones(simState.meshInfo, kind).find(item => item.id === id)
+              if (zone) openTransferredZone(zone, id)
+              return
+            }
             if (boundary !== undefined) {
               dispatch({ type: 'SET_HIGHLIGHTED_BOUNDARY', boundary })
             }
@@ -1912,19 +1944,28 @@ export default function FluentSolverMock() {
                 <span>{label('Status')}</span>
               </div>
             )}
-            {panel.id === 'boundary-panel' && (
+            {(panel.id === 'boundary-panel' || zoneKind === 'cell') && (
               <div className="fluent-task-filter-row">
                 <input
                   type="search"
-                  value={boundaryFilter}
-                  onChange={(event) => setBoundaryFilter(event.target.value)}
+                  value={zoneKind === 'cell' ? cellFilter : boundaryFilter}
+                  onChange={(event) => (zoneKind === 'cell' ? setCellFilter : setBoundaryFilter)(event.target.value)}
                   placeholder={label('Filter Zones…')}
                   aria-label={label('Filter Zones…')}
                 />
               </div>
             )}
+            {zoneKind && (
+              <TransferredZones
+                kind={zoneKind}
+                mesh={simState.meshInfo}
+                filter={zoneKind === 'cell' ? cellFilter : boundaryFilter}
+                onOpen={openTransferredZone}
+              />
+            )}
             {(() => {
-              const zoneQuery = panel.id === 'boundary-panel' ? boundaryFilter.trim().toLowerCase() : ''
+              const zoneQuery = zoneKind === 'cell' ? cellFilter.trim().toLowerCase()
+                : panel.id === 'boundary-panel' ? boundaryFilter.trim().toLowerCase() : ''
               const renderGroup = (group: (typeof panel)['groups'][number], extraClass = '') => {
                 const visibleControls = group.controls.filter((control) => {
                   if (!isDialogControlVisible(control, { id: panel.id, controls: group.controls }, simState)) return false
@@ -2034,7 +2075,7 @@ export default function FluentSolverMock() {
           prerequisites={prerequisites}
           explanation={explanation}
           controlById={controlById}
-          simState={simState}
+          simState={dialogState}
           label={label}
           visible={showGuide}
           wideGuide={wideGuide}
@@ -2049,12 +2090,16 @@ export default function FluentSolverMock() {
           dialogs={dialogs}
           dialogCatalog={layout.dialogs}
           activeControlId={activeControlId}
-          simState={simState}
+          simState={dialogState}
           label={label}
           onInspect={inspect}
           onButtonActivate={(control) => activate(control)}
           onValueChange={handleControlValueChange}
           onApplyDialog={(dialog) => {
+            if (rootDialog?.zone && dialog.id === rootDialog.id) {
+              dispatch({ type: 'SAVE_ZONE_SETTINGS', zoneId: rootDialog.zone.id, name: rootDialog.zone.name, values: rootDialog.zoneDraft ?? {} })
+              return
+            }
             if (dialog.id === 'multiphase-model-dialog') dispatch({ type: 'SET_EULERIAN_REGIME_APPLIED' })
             if (dialog.id === 'dpm-injection-dialog') {
               if (!getControlValue(simState, 'dpm-injection-name', 'injection-1').trim()) return 'Enter an injection name.'
@@ -2094,6 +2139,7 @@ export default function FluentSolverMock() {
         <span>Energy: {simState.energyEnabled ? 'On' : 'Off'}</span>
         <span>
           Mesh: {simState.meshInfo.cellCount.toLocaleString()} cells ({simState.meshInfo.meshType})
+          {simState.meshInfo.source && ' · ' + simState.meshInfo.source}
         </span>
         {simState.sessionFiles.case && <span>Case: {simState.sessionFiles.case}</span>}
         {simState.sessionFiles.mesh && <span>Mesh file: {simState.sessionFiles.mesh}</span>}

@@ -6,6 +6,7 @@ import { aiadRegime, gentopRegime, multiphaseDialogId } from '../data/multiphase
 import { eulerianRegime } from '../state/fluentMultiphaseState'
 import { formatViscousBadge, getControlValue, validateFileOperation, type FluentSimState } from '../state/fluentSimState'
 import type { FluentMockControl, FluentMockDialog } from '../fluentTypes'
+import type { TransferredZone } from '../state/fluentTransferredZones'
 import { getDialogInlineSummaryAndDiagram } from '../data/fluentTeachingDiagrams'
 import { ControlRenderer } from './ControlRenderer'
 import { FluentTeachingDiagram } from './FluentTeachingDiagram'
@@ -15,6 +16,8 @@ export interface OpenDialogEntry {
   openerId: string
   tabId?: string
   surfaceName?: string
+  zone?: TransferredZone
+  zoneDraft?: Record<string, string | boolean>
   x: number
   y: number
 }
@@ -274,6 +277,12 @@ function DraggableDialogWindow({
         role={activeTab && showTabs ? 'tabpanel' : undefined}
         aria-labelledby={activeTab && showTabs ? dialog.id + '-tab-' + activeTab.id : undefined}
       >
+        {entry.zone && (
+          <p className="fluent-inline-note" role="note">
+            交接区：{entry.zone.name} · {entry.zone.type}。初值为教学示例，Apply / OK 仅保存本区主窗设置。
+            直接关闭会放弃未应用的修改，子窗仍使用课程示例。
+          </p>
+        )}
         <p className="fluent-dialog-subtitle">{dialog.subtitle}</p>
         {(() => {
           const inlineTeaching = getDialogInlineSummaryAndDiagram(dialog.id, simState)
