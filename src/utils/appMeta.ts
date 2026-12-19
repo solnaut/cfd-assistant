@@ -1,6 +1,6 @@
 export const APP_NAME = 'CFD Assistant'
-export const APP_VERSION = '0.1.2'
-export const ANDROID_VERSION_CODE = 3
+export const APP_VERSION = '0.1.3'
+export const ANDROID_VERSION_CODE = 4
 export const GITHUB_REPO = 'solnaut/cfd-assistant'
 export const GITHUB_RELEASES_LATEST_URL = `https://github.com/${GITHUB_REPO}/releases/latest`
 export const ANDROID_MANIFEST_ENDPOINTS = [
