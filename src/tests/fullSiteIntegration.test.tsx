@@ -19,8 +19,8 @@ beforeEach(() => {
   clearCfdWorkbenchSync()
 })
 
-describe('Full-site 9-workbench & zero-API toolkit integration', () => {
-  it('displays all nine workbenches and the engineering toolkit on HomePage', () => {
+describe('Full-site 10-workbench & zero-API toolkit integration', () => {
+  it('displays all ten workbenches and the engineering toolkit on HomePage', () => {
     renderAt('/')
     for (const label of [
       'SpaceClaim 几何工作台',
@@ -32,6 +32,7 @@ describe('Full-site 9-workbench & zero-API toolkit integration', () => {
       'STAR-CCM+ 仿真工作台',
       'CFD-Post 后处理工作台',
       'Tecplot 360 后处理工作台',
+      'MATLAB & Simulink 建模工作台',
     ]) {
       expect(screen.getByRole('heading', { name: label })).toBeInTheDocument()
     }
@@ -42,12 +43,13 @@ describe('Full-site 9-workbench & zero-API toolkit integration', () => {
     }
   })
 
-  it('mounts the three new workbench routes in full-bleed workbench shell with 10 switcher links', () => {
-    for (const route of ['/cfd-post', '/tecplot-guide', '/starccm-guide']) {
+  it('mounts the new workbench routes in full-bleed workbench shell with 11 switcher links', () => {
+    for (const route of ['/cfd-post', '/tecplot-guide', '/starccm-guide', '/matlab-guide']) {
       const { unmount } = renderAt(route)
       expect(screen.queryByRole('navigation', { name: 'Primary navigation' })).toBeNull()
       const switcher = within(screen.getByRole('navigation', { name: 'Workbench switcher' }))
-      expect(switcher.getAllByRole('link')).toHaveLength(10)
+      expect(switcher.getAllByRole('link')).toHaveLength(11)
+      expect(switcher.getByRole('link', { name: 'MATLAB & Simulink' })).toHaveAttribute('href', '/matlab-guide')
       unmount()
     }
   })

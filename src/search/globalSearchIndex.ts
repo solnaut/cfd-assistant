@@ -29,6 +29,8 @@ import { spaceclaimSteps } from '../knowledge/spaceclaimLesson'
 import { spaceclaimReference } from '../knowledge/spaceclaimReference'
 import { cfdPostSteps } from '../knowledge/cfdPostLesson'
 import { cfdPostReference } from '../knowledge/cfdPostReference'
+import { panes } from '../knowledge/matlabPanes'
+import { topics, topicById } from '../knowledge/matlabLesson'
 import { tecplotSteps } from '../knowledge/tecplotLesson'
 import { tecplotReference } from '../knowledge/tecplotReference'
 import { starCcmSteps } from '../knowledge/starccmLesson'
@@ -47,6 +49,7 @@ export type GlobalSearchCategory =
   | 'starccm'
   | 'cfd-post'
   | 'tecplot'
+  | 'matlab'
   | 'toolkit'
   | 'calculator'
   | 'formula'
@@ -117,6 +120,7 @@ export const GLOBAL_SEARCH_CATEGORY_LABELS: Record<GlobalSearchCategory, string>
   starccm: 'STAR-CCM+',
   'cfd-post': 'CFD-Post 后处理',
   tecplot: 'Tecplot 360',
+  matlab: 'MATLAB & Simulink',
   toolkit: '工程工具箱',
   calculator: '参数计算',
   formula: 'CFD 公式',
@@ -156,6 +160,19 @@ export function getGlobalSearchIndex(): GlobalSearchItem[] {
     summary: icepakCase.summary, to: '/icepak-guide', keywords: ['classic icepak', '电子冷却', '机箱散热', 'pcb'] })
   pushUnique({ id: 'comsol:guide', category: 'comsol', title: 'COMSOL 多物理场工作台', location: '学习工作台',
     summary: '铜母排焦耳热案例。练习几何、网格、耦合、求解与结果评价。', to: '/comsol-guide', keywords: ['comsol', 'busbar', '焦耳热', '母排'] })
+  pushUnique({ id: 'matlab:guide', category: 'matlab', title: 'MATLAB & Simulink 建模工作台', location: '学习工作台',
+    summary: '一阶加热与热管理专题，涵盖热网络、液冷、热泵和电池。', to: '/matlab-guide', keywords: ['matlab', 'simulink', '温升'] })
+  for (const topic of topics) {
+    pushUnique({ id: 'matlab:' + topic.id, category: 'matlab', title: topic.name, subtitle: topic.zh,
+      location: topic.tab === '热管理讲解' ? '本站教学 → 热管理讲解' : topic.app + ' → ' + topic.tab, summary: topic.help, to: '/matlab-guide?topic=' + topic.id,
+      keywords: [topic.app.toLowerCase(), topic.tip.toLowerCase()] })
+  }
+  for (const pane of panes) {
+    const topic = topicById[pane.parent]
+    pushUnique({ id: 'matlab:pane:' + pane.id, category: 'matlab', title: pane.name, subtitle: pane.zh,
+      location: ['setup' in pane ? '本站教学' : topic.app,topic.tab,topic.name,pane.group].join(' → '), summary: pane.help,
+      to: '/matlab-guide?topic=' + topic.id + '&pane=' + pane.id, keywords: [pane.tip.toLowerCase(), ...('setup' in pane ? [String(pane.setup).toLowerCase(), '热管理', 'simscape'] : [])] })
+  }
   pushUnique({ id: 'starccm:guide', category: 'starccm', title: 'STAR-CCM+ 仿真工作台', location: '学习工作台',
     summary: '电池液冷板共轭传热案例。练习仿真树、Parts/Regions、自动化网格、连续体与停止判据。', to: '/starccm-guide',
     keywords: ['star-ccm+', 'starccm', 'simcenter', '电池液冷板', '共轭传热', 'polyhedral', 'trimmed'] })
@@ -560,6 +577,7 @@ export function countByCategory(query: string): Record<GlobalSearchCategory, num
     starccm: 0,
     'cfd-post': 0,
     tecplot: 0,
+    matlab: 0,
     toolkit: 0,
     calculator: 0,
     formula: 0,

@@ -71,7 +71,7 @@ describe('Ansys Meshing teaching workbench',{timeout:15000},()=>{
     }
     for(const {label} of outline) glyph(node(label),seen)
     for(const {kind} of initialMeshingCase().controls) glyph(node(kind),seen)
-    expect(within(screen.getByRole('navigation',{name:'Workbench switcher'})).getAllByRole('link')).toHaveLength(10)
+    expect(within(screen.getByRole('navigation',{name:'Workbench switcher'})).getAllByRole('link')).toHaveLength(11)
   }, 15000)
 
   it('invokes each ribbon command through its rendered button',()=>{

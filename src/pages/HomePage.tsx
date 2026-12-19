@@ -14,6 +14,7 @@ const workspaces = [
   { title: 'STAR-CCM+', suffix: '仿真工作台', label: '工业一体 CFD', step: '07', to: '/starccm-guide', description: '以电池液冷板共轭传热为例，练习仿真树、自动化网格、连续体与停止判据。' },
   { title: 'CFD-Post', suffix: '后处理工作台', label: 'Ansys 后处理', step: '08', to: '/cfd-post', description: '接续三通阀组结果，练习切片流线、CEL 表达式、函数计算与双工况作差。' },
   { title: 'Tecplot 360', suffix: '后处理工作台', label: '科研绘图', step: '09', to: '/tecplot-guide', description: '练习分区图层、科研色带、派生方程、多帧排版、数值积分与 600 DPI 导出。' },
+  { title: 'MATLAB & Simulink', suffix: '建模工作台', label: '脚本与系统仿真', step: '10', to: '/matlab-guide', description: '对照脚本与框图，练习热管理设计、风冷液冷、电池与电驱散热、热泵和温度控制。' },
 ]
 
 const tools = [
@@ -32,7 +33,7 @@ function HomePage() {
         <div className="cover-copy">
           <p className="cover-kicker">CFD ASSISTANT</p>
           <h1>从流动与传热，到 Fluent 实操</h1>
-          <p>打通几何前处理、网格划分、多求解器仿真、后处理出图与零 API 工程工具箱全流程，覆盖九大 CFD 工作台与 31 项实用计算器。</p>
+          <p>打通几何前处理、网格划分、多求解器仿真、后处理出图与零 API 工程工具箱全流程，覆盖十个学习工作台与 31 项实用计算器。</p>
           <div className="cover-actions">
             <Link to="/fluent-guide">进入求解工作台 <span aria-hidden="true">↗</span></Link>
             <Link to="/cfd-toolkit">打开 CFD 工程工具箱 <span aria-hidden="true">↗</span></Link>

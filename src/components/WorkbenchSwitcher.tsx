@@ -11,6 +11,7 @@ const workbenches = [
   ['/starccm-guide', 'STAR-CCM+'],
   ['/cfd-post', 'CFD-Post'],
   ['/tecplot-guide', 'Tecplot 360'],
+  ['/matlab-guide', 'MATLAB & Simulink'],
 ] as const
 
 export function WorkbenchSwitcher() {

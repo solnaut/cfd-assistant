@@ -24,6 +24,7 @@ const CATEGORY_ORDER: GlobalSearchCategory[] = [
   'starccm',
   'cfd-post',
   'tecplot',
+  'matlab',
   'toolkit',
   'calculator',
   'formula',

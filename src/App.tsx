@@ -11,6 +11,7 @@ import ComsolGuidePage from './pages/ComsolGuidePage'
 import AnsysMeshingPage from './pages/AnsysMeshingPage'
 import SpaceClaimGuidePage from './pages/SpaceClaimGuidePage'
 import CfdPostGuidePage from './pages/CfdPostGuidePage'
+import MatlabGuidePage from './pages/MatlabGuidePage'
 import TecplotGuidePage from './pages/TecplotGuidePage'
 import StarCcmGuidePage from './pages/StarCcmGuidePage'
 import CfdToolkitPage from './pages/CfdToolkitPage'
@@ -38,6 +39,7 @@ function App() {
   const isCfdPostWorkbench = useMatch('/cfd-post')
   const isTecplotWorkbench = useMatch('/tecplot-guide')
   const isStarCcmWorkbench = useMatch('/starccm-guide')
+  const isMatlabWorkbench = useMatch('/matlab-guide')
   const isWorkbench = Boolean(
     isSolutionWorkbench ||
     isMeshingWorkbench ||
@@ -47,6 +49,7 @@ function App() {
     isAnsysMeshingWorkbench ||
     isCfdPostWorkbench ||
     isTecplotWorkbench ||
+    isMatlabWorkbench ||
     isStarCcmWorkbench,
   )
   const [searchOpen, setSearchOpen] = useState(false)
@@ -93,6 +96,7 @@ function App() {
             <NavLink to="/starccm-guide">STAR-CCM+</NavLink>
             <NavLink to="/cfd-post">CFD-Post</NavLink>
             <NavLink to="/tecplot-guide">Tecplot 360</NavLink>
+            <NavLink to="/matlab-guide">MATLAB &amp; Simulink</NavLink>
             <span className="site-nav-sep" aria-hidden="true" />
             <NavLink to="/cfd-toolkit">工程工具箱</NavLink>
             <NavLink to="/calculators">参数计算</NavLink>
@@ -147,6 +151,7 @@ function App() {
           <Route path="/spaceclaim-guide" element={<SpaceClaimGuidePage />} />
           <Route path="/starccm-guide" element={<StarCcmGuidePage />} />
           <Route path="/cfd-post" element={<CfdPostGuidePage />} />
+          <Route path="/matlab-guide" element={<MatlabGuidePage />} />
           <Route path="/tecplot-guide" element={<TecplotGuidePage />} />
           <Route path="/cfd-toolkit" element={<CfdToolkitPage />} />
           <Route path="*" element={

@@ -65,6 +65,7 @@ describe('global search index', () => {
         counts.starccm +
         counts['cfd-post'] +
         counts.tecplot +
+        counts.matlab +
         counts.toolkit +
         counts.calculator +
         counts.solution +

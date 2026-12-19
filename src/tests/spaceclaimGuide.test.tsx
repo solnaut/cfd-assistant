@@ -42,7 +42,7 @@ describe('SpaceClaim teaching workbench', { timeout: 15000 }, () => {
     const nav = within(screen.getByRole('navigation', { name: 'Workbench switcher' }))
     expect(nav.getByRole('link', { name: 'SpaceClaim' })).toHaveAttribute('aria-current', 'page')
     expect(nav.getByRole('link', { name: 'Ansys Meshing' })).toHaveAttribute('href', '/ansys-meshing')
-    expect(nav.getAllByRole('link')).toHaveLength(10)
+    expect(nav.getAllByRole('link')).toHaveLength(11)
     fireEvent.click(screen.getByRole('button', { name: '全站搜索' }))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
