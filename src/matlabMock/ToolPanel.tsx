@@ -65,9 +65,9 @@ end`}</pre>
     <PaneTabs pane={pane} choose={choose}/>
     <div className="ml-detail" key={id}>
       <strong>{pane.name} · {pane.zh}</strong>
-      <p>{pane.help}</p>
+
       {body()}
-      <div className="ml-hint">{pane.tip}</div>
+
     </div>
   </section>
 }

@@ -37,7 +37,7 @@ export function ThermalLibrary({ filter,browse }: { filter:string, browse:Browse
   const entries = libraryEntries.filter(({ path,page }) =>
     [path,...path.split(' / ').map(s => label(s)),page.name,page.zh,page.help].join(' ').toLowerCase().includes(term))
   return <div className="ml-browse">
-    <small>以下模块可查原库位置和用法，点选进入讲解。</small>
+    <small>Simscape · 26</small>
     <Branch key={term} entries={entries} depth={0} browse={browse} searching={!!term}/>
   </div>
 }

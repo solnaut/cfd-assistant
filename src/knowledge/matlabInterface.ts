@@ -1,6 +1,9 @@
 // Keep commands, filenames and signal names unchanged in either language.
 export const labels: Record<string,string> = {
-  Home:'主页', Plots:'绘图', Apps:'应用程序', Editor:'编辑器', 'Live Editor':'实时编辑器', Insert:'插入',
+  'Trace Signal':'跟踪信号',Resources:'资源',Panels:'面板',Prepare:'准备', Performance:'性能', Tools:'工具',Compile:'编译','Evaluate and Manage':'评估和管理', Components:'组件',Move:'移动',
+  'Copy and View':'复制和查看','Font and Paragraph':'字体和段落',Style:'样式',Signal:'信号',Mass:'质量','Specific heat':'比热','Mass type':'质量类型',Area:'面积',Thickness:'厚度','Thermal resistance':'热阻',
+  'Convection type':'对流类型','Heat transfer coefficient':'换热系数','Radiation coefficient':'辐射系数','Thermal conductivity':'导热系数',
+  Home:'主页', Plots:'绘图', Apps:'APP', Editor:'编辑器', 'Live Editor':'实时编辑器', Insert:'插入',
   Variables:'变量', Publish:'发布', View:'视图', Figure:'图窗', Simulation:'仿真', Debug:'调试', Modeling:'建模', Format:'格式',
   File:'文件', Variable:'变量', Environment:'环境', New:'新建', 'Line Plots':'线图', 'My Apps':'我的应用程序',
   Navigate:'导航', Run:'运行', Code:'代码', Selection:'选择', Display:'显示', Axes:'坐标区', Annotate:'注释',

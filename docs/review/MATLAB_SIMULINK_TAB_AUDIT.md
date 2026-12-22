@@ -1,13 +1,42 @@
 # MATLAB 与 Simulink 教学工作台复查
 
-按 R2025a 起的新版桌面组织。先区分原软件位置与本站教学。如果在原软件里找不到某个名称，先查它是模块、命令，还是本站归纳的知识点。
+## 本机 R2026a 对照记录
 
-## 桌面和教学区
+2026 年 12 月 22 日以本机 MATLAB 26.1.0.3203278 中文版为参照。只观察原有窗口，另用独立进程打开临时空模型 TeachingUI26，切换五个常驻选项卡。临时模型没有保存或运行。没有复制原版图标或把界面截图放入网页。
 
-- **MATLAB** 初始显示 Home、Plots、Apps，左侧为 Files 和 Workspace，右侧为 Command Window。打开 heating.m 后出现编辑器相关选项，Home → New Live Script 可看实时编辑器和插入工具。运行后点变量或图窗查看对应选项。参见 [MATLAB 桌面布局](https://www.mathworks.com/help/matlab/matlab_env/change-the-desktop-layout.html)和[默认标签](https://www.mathworks.com/help/matlab/matlab_env/accessibility-use-a-screen-reader-to-access-matlab.html)。
-- **Simulink** 的固定标签为 Simulation、Debug、Modeling、Format、Apps。模块通过库浏览器和画布选择，不把模块清单放在固定的 Block 页签。参见 [Simulink Editor](https://www.mathworks.com/help/simulink/slref/simulinkeditor.html)。
-- **本站教学** 提供热管理讲解、专业知识、冷板算例与恢复示例。收起讲解会隐藏右侧说明。中文界面切换保存在本浏览器，脚本、变量、单位及文件名不翻译。中文名用于对照学习，可能与不同版本本地化用词有差别。
-- **范围** 保留 67 个工具与专题入口、77 组下级选项和 159 条子项。这些数字统计本站内容。工具条仅实现与练习有关的命令，工具图形自行绘制。未按原版逐像素验收，也未安装运行所有工具箱。
+### 可以按哪些路径复查
+
+| 位置 | 操作 | 网页应有的反应 |
+|---|---|---|
+| MATLAB 主页 | 选择绘图、APP，再返回主页 | 只换工具条。打开脚本后才有编辑器 |
+| Simulink 仿真 | 展开新建或准备 | 在画布上方打开菜单，选空白模型才重置框图 |
+| 调试 | 诊断 → 诊断查看器 | 显示示例连接和参数检查结果 |
+| 建模 | 模型资源管理器 | 三栏显示层次、对象、属性，选择 Gain 可查看属性 |
+| 建模 | 模型设置菜单 → 模型设置 | 打开配置参数窗口，左侧选择求解器、诊断或数据导入与导出 |
+| 格式 | 字体、字号、粗体、斜体、背景 | 在画布上查看样式变化 |
+| APP | 全部 APP | 搜索应用，查看工作区预览 |
+| 信号 | 选择连线旁的三角形 | 出现信号上下文页，可查看信号表。点击虚实线本身仍切换连接 |
+| 库浏览器 | 搜索 Thermal Mass 后点选 | 在原画布上显示参数窗口，右栏解释用途、接线、字段与错误。应用后保存本次练习值，取消放弃未应用的改动 |
+| 右侧查控件 | 搜索热阻预算 | 右侧显示相关知识，不替换原图 |
+| 本站教学 | 热管理讲解、冷板算例 | 仅通过独立教学入口浏览专题和练习。专业知识按主题分为 15 讲 |
+
+### 对照范围
+
+- MATLAB 主页在本机查看过。绘图、APP、编辑器等按现有练习提供部分功能。开局保留左侧文件与工作区、右侧命令行窗口以及底部命令行入口。侧边说明可收起。参见 [MATLAB 桌面布局](https://www.mathworks.com/help/matlab/matlab_env/change-the-desktop-layout.html)。
+- Simulink 以本机仿真、调试、建模、格式、APP 五页为主要依据。还看过选中连线时出现的信号页签、部分下拉菜单、展开的 APP 库、模型资源管理器。参见 [Simulink Editor](https://www.mathworks.com/help/simulink/slref/simulinkeditor.html)和[模型资源管理器](https://www.mathworks.com/help/simulink/slref/modelexplorer.html)。信号页内部命令按教学操作组织，未对其每个按钮实测。
+- 本机原有配置参数窗口显示默认工具链未注册错误。未更改用户的 MATLAB 路径、工具链、已有模型或窗口。网页配置窗口按常用参数组织，未与本机正常配置窗口逐像素比对。
+- 当前教学工具条 16 个页签场景有 158 个按钮位置，去重后 136 个命令。统计包括上下文和重复显示的运行按钮，不代表原版覆盖比例。表中后续的登记项沿用原教学目录口径，额外工具条命令另行登记。
+- 下级菜单、支持服务和扩展应用有部分只能选择或预览。库参数不写回本机或接入求解器。四块加热模型、单独的热管理练习和组件外观预览各自独立。模型快照只保留在当前页面内。
+
+### 本轮网页交互检查
+
+在中文版构建产物中，依次返回 Simulink、选择下表中的页签、点击工具条控件。每次点击后检查右栏仍有说明，且工作区没有打开整页热管理讲解。此项检查只验证页面去向和说明区的存在，不能证明每个下拉选项与原软件一致。
+
+| 仿真 | 调试 | 建模 | 格式 | APP | 信号 | 合计 |
+|---|---|---|---|---|---|---|
+| 21 | 21 | 25 | 13 | 17 | 6 | 103 |
+
+运行 `npm.cmd run test -- src/tests/matlabR26.test.tsx` 可复查库浏览器。测试逐个搜索 26 个模块，核对弹窗名称、右栏用途、设置说明、操作提示及原画布是否保留。另用 Thermal Mass 检查先应用质量值、再更改并取消时是否保留已应用的值。
 
 ## 初版问题
 
@@ -45,9 +74,9 @@
 
 ### 从原软件查找
 
-1. 在 Simulink 进入 Simulation → Library Browser，按英文名搜索。本站按库路径列出 26 个与热管理相关的模块。点选进入讲解，页面给出对应文档链接。安装的产品不同，能看到的库也会不同。
+1. 在 Simulink 进入 Simulation → Library Browser，按英文名搜索。本站按库路径列出 26 个与热管理相关的模块。点选后查看模块窗口，右侧给出原理、接线和文档链接。安装的产品不同，能看到的库也会不同。
 2. 例如 [Thermal Mass](https://www.mathworks.com/help/simscape/ref/thermalmass.html) 在 Simscape → Foundation Library → Thermal → Thermal Elements。[Pipe (TL)](https://www.mathworks.com/help/simscape/ref/pipetl.html) 在 Simscape → Foundation Library → Thermal Liquid → Elements。[Centrifugal Pump (TL)](https://www.mathworks.com/help/hydro/ref/centrifugalpumptl.html) 在 Simscape → Fluids → Thermal Liquid → Pumps & Motors。
-3. 热网络的 10 个模块列出常用参数、端口和单位。模块文档默认值与右侧简化练习的输入各自独立。库浏览器中这 26 个模块用于定位与讲解，当前可搭接的框图仍限于四个信号模块。
+3. 26 个模块按用途列出部分参数或端口。热网络 10 项区分参数默认值和端口方向，另外 16 项使用教学示例值。模块文档默认值与右侧简化练习的输入各自独立。库浏览器中这 26 个模块用于定位与讲解，当前可搭接的框图仍限于四个信号模块。
 
 ### 接线容易混淆的地方
 

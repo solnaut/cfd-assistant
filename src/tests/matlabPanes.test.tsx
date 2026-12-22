@@ -75,6 +75,8 @@ describe('MATLAB and Simulink nested teaching paths', () => {
           if (t.tab === 'Variables') press('Variables')
           tab(t.tab)
         }
+        if(t.id==='new') press('New')
+        if(t.id==='diagnose') press('Diagnostics')
         fireEvent.click(within(container).getByTitle(t.zh))
         expect(container.querySelector('.ml-guide h2')).toHaveTextContent(t.id === 'sim' ? '模块库' : t.zh)
         if (panes.some(p => p.parent === t.id)) expect(container.querySelector('.ml-subtabs')).toBeInTheDocument()

@@ -1,6 +1,6 @@
 import { blocks, topicById } from '../knowledge/matlabLesson'
 
-export type DiagramState = { present: boolean[], connected: boolean[] }
+export type DiagramState = { present: boolean[], connected: boolean[], comments?:string[], config?:Record<string,string>, styles?:Record<string,Record<string,string>> }
 export function diagramState(filled: boolean): DiagramState {
   return { present: blocks.map(() => filled), connected: blocks.slice(1).map(() => filled) }
 }

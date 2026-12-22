@@ -50,7 +50,11 @@ describe('MATLAB / Simulink shared exercise', () => {
       expect(screen.getAllByRole('tab').map(t => t.textContent)).toEqual(common)
       for (const tab of common) {
         fireEvent.click(screen.getByRole('tab',{ name: tab }))
-        for (const control of controls.filter(t => t.tab === tab)) expect(within(container).getByTitle(control.zh)).toBeInTheDocument()
+        for (const control of controls.filter(t => t.tab === tab)) {
+          if (control.id==='new') click('New')
+          if (control.id==='diagnose') click('Diagnostics')
+          expect(within(container).getByTitle(control.zh)).toBeInTheDocument()
+        }
       }
     }
   })
@@ -95,6 +99,8 @@ describe('MATLAB / Simulink shared exercise', () => {
     click('Signal Attributes')
     expect(screen.getByText(/输入功率 .*稳态温升/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('tab', { name: 'Modeling' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    click('Model Settings')
     click('Data Import/Export')
     expect(screen.getByRole('button',{name:/导出上次仿真/})).toBeInTheDocument()
     click('Diagnostics')
@@ -105,6 +111,7 @@ describe('MATLAB / Simulink shared exercise', () => {
 
   it('requires valid wiring and solves after rebuilding the model', () => {
     mount('library')
+    click('New')
     click('Blank Model')
     click('Run')
     expect(screen.getByRole('status')).toHaveTextContent('添加 Step')

@@ -1,0 +1,31 @@
+// Editable dialog examples only. The small local solver consumes the time grid separately.
+export const configurationFields: Record<string,[string,string,string,string?][]> = {
+  tolerances:[
+    ['Relative tolerance','相对容差','1e-3'],
+    ['Absolute tolerance','绝对容差','auto'],
+    ['Max step size','最大步长','auto'],
+    ['Min step size','最小步长','auto'],
+  ],
+  logging:[['Time','时间','tout'],['Output','输出','yout'],['Signal logging','信号记录','logsout']],
+  single:[['Single simulation output','单一仿真输出','on','on|off'],['Simulation output variable','输出变量','out']],
+  gainSignal:[['Output minimum','输出最小值','[]'],['Output maximum','输出最大值','[]'],['Output data type','输出数据类型','Inherit: Inherit via internal rule','Inherit: Inherit via internal rule|double|single'],['Integer rounding mode','整数舍入模式','Floor','Floor|Ceiling|Nearest|Zero']],
+  gainParam:[['Parameter minimum','参数最小值','[]'],['Parameter maximum','参数最大值','[]'],['Parameter data type','参数数据类型','Inherit: Inherit via internal rule','Inherit: Inherit via internal rule|double|single']],
+  stepSignal:[['Sample time','采样时间','0'],['Output data type','输出数据类型','double','double|single']],
+  multiply:[['Multiplication','乘法','Element-wise(K.*u)','Element-wise(K.*u)|Matrix(K*u)|Matrix(u*K)|Matrix(K*u) (u vector)']],
+  state:[['State name','状态名称','']],
+  absTol:[['Absolute tolerance','绝对容差','auto']],
+  transferSignal:[['Output minimum','输出最小值','[]'],['Output maximum','输出最大值','[]']],
+  load:[['Input','输入','u'],['Initial state','初始状态','xInitial']],
+  connectivity:[
+    ['Unconnected block input ports','未连接的模块输入端口','warning','none|warning|error'],
+    ['Unconnected block output ports','未连接的模块输出端口','warning','none|warning|error'],
+    ['Unconnected line','未连接的线','warning','none|warning|error'],
+  ],
+  validity:[['Inf or NaN block output','非有限模块输出','warning','none|warning|error'],['Division by zero','除以零','warning','none|warning|error']],
+  solverChecks:[['Algebraic loop','代数环','warning','none|warning|error'],['Min step size violation','违反最小步长','warning','warning|error']],
+  math:[['Default for underspecified data type','未指定的数据类型','double','double|single']],
+  hardware:[['Device vendor','设备厂商','Generic'],['Device type','设备类型','64-bit Generic'],['Byte ordering','字节顺序','Little Endian','Little Endian|Big Endian']],
+  reference:[['Rebuild','重新编译','If changes detected','If changes detected|Always|Never']],
+  target:[['Include headers','头文件',''],['Include directories','包含目录',''],['Source files','源文件','']],
+  generation:[['System target file','系统目标文件','grt.tlc','grt.tlc|ert.tlc'],['Language','语言','C','C|C++']],
+}

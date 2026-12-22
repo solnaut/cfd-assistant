@@ -21,14 +21,30 @@ const paths: Record<string,string> = {
   stairs:'M3 2v19h19M5 16h5v-5h5V6h6',
   settings:'M3 6h4m4 0h10M3 12h12m4 0h2M3 18h6m4 0h8M7 4h4v4H7zM15 10h4v4h-4zM9 16h4v4H9z',
 }
+const aliases:Record<string,string> = {
+  loadModel:'open',saveModel:'save',goto:'go',findFiles:'find', clean:'plot',newVariable:'workspace',
+  import:'workspace',saveWorkspace:'save',openVariable:'workspace',newScript:'live',newFile:'new',create:'new',
+  timer:'stopTime',clearConsole:'clear',preferences:'settings',signalTable:'workspace',dataEditor:'workspace',
+  explorer:'layout',schedule:'stopTime',logic:'plot',searchModel:'find',environment:'settings',trace:'sim',
+  portValues:'workspace',breakList:'workspace',properties:'layout',subsystem:'sim',atomic:'sim',variant:'sim',
+  subref:'sim',modelref:'sim',area:'new',chart:'sim',signalInfo:'layout',prepare:'library',gallery:'library',
+  linear:'plot',optimize:'stairs',control:'sim',estimate:'plot',appNew:'layout',designApp:'layout',
+}
 const symbols: Record<string,string> = {
+  traceSource:'↤',traceDestination:'↦',clearTrace:'⊗',printModel:'▣',logging:'◉',watch:'⊞',mode:'▸',fast:'↯',back:'◀Ⅰ',forward:'Ⅰ▶',stop:'■',birds:'◎',
+  performance:'◴',diagnostics:'⚠',comment:'%',pauseTime:'Ⅱ',addBreak:'●',stepOver:'↷',stepIn:'↳',stepOut:'↰',
+  advisor:'✓',compare:'⇆',modelOptions:'▾',moveIn:'↘',moveOut:'↖',formatBrush:'✎',capture:'▣',badges:'◈',
+  arrange:'⤨',font:'Aa',size:'A↕',bold:'B',italic:'𝑰',background:'◩',foreground:'A',shadow:'◪',
+  path:'▰',addons:'❖',connect:'⇌',parallel:'Ⅱ',help:'?',support:'✉',feedback:'…',learn:'▣',favorites:'☆',
+  lin:'▦',ros:'⌘',coder:'C',fixed:'±',requirements:'☑',coverage:'▥',sltest:'✓',scaling:'⌕',
   scatter:'⁙', run:'▶', simulate:'▶', break:'●', numbers:'12', history:'↶', grid:'▦', data:'⌖', csv:'⇩',
   diagnose:'⚠', update:'↻', names:'Aa', signals:'→', tuner:'∿', manager:'▥', stats:'Σ', annotate:'T', labels:'123',
   overlays:'◫', tasks:'☑', controls:'⊞', text:'T', liveCode:'≡', designer:'◫', analyzer:'∿', report:'⇧',
 }
 export function ToolIcon({ id }: {id:string}) {
-  return <b aria-hidden="true">{paths[id] ?
+  const path = paths[aliases[id]??id]
+  return <b aria-hidden="true">{path ?
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round">
-      <path d={paths[id]}/>
+      <path d={path}/>
     </svg> : symbols[id] ?? '▤'}</b>
 }

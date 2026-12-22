@@ -87,7 +87,7 @@ export function ThermalPanel({ section, page, go }: LinkProps) {
         </details>
         {ports && <details className="mt-basics mt-ports" open>
           <summary>参数和端口对照</summary>
-          <small>常用字段与文档默认值，关联练习采用独立示例值。</small>
+          <small>{page.parent==='heatNetwork'?'常用字段与文档默认值。':'参数为教学示例值，可见字段随模块设置变化。'}关联练习独立计算。</small>
           <dl>{ports.map(([name,value,explanation]) => <div key={name}>
             <dt>{name} <strong>{value}</strong></dt>
             <dd>{explanation}</dd>
