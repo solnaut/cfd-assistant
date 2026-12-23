@@ -11,9 +11,9 @@ import { blockFields, blocks, fields, topicById } from '../knowledge/matlabLesso
 import type { Draft, Parameter, Solver } from '../models/matlabLesson'
 import type { DiagramState } from './diagramState'
 
-export function Diagram({ contextMenu,studio,run,position,stale,diagnostic,act,objects,flags,close,onSignal,removeObject,browse, overlays, dimensions, continuous, pane, choose, block, onSelect, draft, change, solver, setSolver, model, setModel, names, signals, types, exportData, showScope }: PaneProps & {
-  contextMenu:(key:string,i:number,x:number,y:number)=>void,objects:string[],flags:Record<string,boolean>,close:()=>void,onSignal:(i:number)=>void,studio:Studio,run?:ResponseRun,position:number,stale:boolean,diagnostic:string,act:(id:string)=>void,removeObject:(i:number)=>void,
-  browse: (topic: string, pane: string) => void, overlays: ReactNode, dimensions: boolean, continuous: boolean, block: typeof blocks[number], onSelect: (id: string) => void, draft: Draft, change: (key: Parameter, value: string) => void,
+export function Diagram({ apply,info,contextMenu,studio,run,position,stale,diagnostic,act,objects,flags,close,onSignal,removeObject,browse, overlays, dimensions, continuous, pane, choose, block, onSelect, draft, change, solver, setSolver, model, setModel, names, signals, types, exportData, showScope }: PaneProps & {
+  apply:(close:boolean)=>void,info:(help:string)=>void,contextMenu:(key:string,i:number,x:number,y:number)=>void,objects:string[],flags:Record<string,boolean>,close:()=>void,onSignal:(i:number)=>void,studio:Studio,run?:ResponseRun,position:number,stale:boolean,diagnostic:string,act:(id:string)=>void,removeObject:(i:number)=>void,
+  browse: (topic: string, pane: string, properties?:boolean) => void, overlays: ReactNode, dimensions: boolean, continuous: boolean, block: typeof blocks[number], onSelect: (id: string) => void, draft: Draft, change: (key: Parameter, value: string) => void,
   solver: Solver, setSolver: (s: Solver) => void, model: DiagramState, setModel: (m: DiagramState) => void,
   names: boolean, signals: boolean, types: boolean, exportData: () => void, showScope: () => void
 }) {
@@ -93,7 +93,7 @@ export function Diagram({ contextMenu,studio,run,position,stale,diagnostic,act,o
         {!settings && !model.present[blocks.indexOf(block)] && <p className="ml-notice">该模块尚未加入画布，以下为预设参数。</p>}
         {active === 'Signal Attributes' && <p>{['输出功率 (W)', '输入功率 (W) → 稳态温升 (K)', '输入目标温升 (K) → 实际温升 (K)', '输入温升 (K)'][blocks.indexOf(block)]} · double · 1×1</p>}
         {active !== 'Main' && pane.id !== 'solver' && <p>{label(pane.name,pane.zh)}</p>}
-        <ConfigFields id={pane.id} values={model.config??{}} set={config=>setModel({...model,config})}/>
+        <ConfigFields info={info} id={pane.id} values={model.config??{}} set={config=>setModel({...model,config})}/>
         {active === 'Diagnostics' && <button onClick={() => onSelect('diagnose')}>检查端口与参数</button>}
         {pane.id === 'logging' && <button onClick={exportData}>导出上次仿真数据 CSV</button>}
         {(active === 'Main' || keys.length > 0 && settings) &&
@@ -104,11 +104,16 @@ export function Diagram({ contextMenu,studio,run,position,stale,diagnostic,act,o
             {!settings && block === 'step' && <p>{label('Initial value','初始值')} = 0 W</p>}
             {!settings && block === 'transfer' && <p>{label('Numerator','分子')} = [1] {label('Denominator','分母')} = [{draft.tau} 1]</p>}
             {keys.map(k => <div key={k}><label>{label(fields[k][0])} ({fields[k][1]})
-              <input aria-label={label(fields[k][0])} value={draft[k]} onChange={e => change(k,e.target.value)}/></label>
+              <input onFocus={()=>info(fields[k][2])} aria-label={label(fields[k][0])} value={draft[k]} onChange={e => change(k,e.target.value)}/></label>
 </div>)}
             {!settings && block === 'scope' && <button onClick={showScope}>{label('Open Scope')}</button>}
           </>}
-        {settings&&<footer><button onClick={close}>{label('OK','确定')}</button></footer>}
+        {settings&&<footer>
+          <button onClick={()=>apply(true)}>{label('OK','确定')}</button>
+          <button onClick={close}>{label('Cancel','取消')}</button>
+          <button onClick={()=>info(pane.help+' '+pane.tip)}>{label('Help','帮助')}</button>
+          <button onClick={()=>apply(false)}>{label('Apply','应用')}</button>
+        </footer>}
       </div>
     </div>
   </>

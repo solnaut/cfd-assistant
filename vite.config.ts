@@ -26,6 +26,14 @@ export default defineConfig({
     },
   },
   plugins: [
+    // Installed Simscape table data stays out of release and Pages bundles.
+    ...((isNativeApp || base !== '/' || process.env.CI) ? [{
+      name: 'omit-local-simscape-tables',
+      enforce: 'pre' as const,
+      load(id:string) {
+        if (/\/simscape26\/tables-\d+\.local\?raw$/.test(id)) return "export default '{}'"
+      },
+    }] : []),
     react(),
     ...(isNativeApp
       ? []

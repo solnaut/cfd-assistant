@@ -1,13 +1,15 @@
+import { browserEntries } from '../knowledge/installedThermal'
 import { initialStudio, pauseAt } from '../calculators/studio'
 import type { Studio } from '../models/studio'
-import { analysisWindows,signalDescriptions,signalTips } from '../knowledge/studioMenus'
-import { commands, ribbonGroups,compactTool } from '../knowledge/r26Commands'
+import { analysisWindows,signalDescriptions,signalTips,stripTips } from '../knowledge/studioMenus'
+import { commands, ribbonGroups,compactTool,studioIndex } from '../knowledge/r26Commands'
 import { ActionWindow } from './ActionWindow'
 import './nativeDesktop.css'
+import { BlockProperties } from './BlockProperties'
 import { BlockGuide, BlockWindow, type ModuleSelection, type Values } from './LibraryBlock'
 import { libraryEntries } from '../knowledge/thermalLibrary'
 import { ToolIcon } from './ToolIcon'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { WorkbenchSwitcher } from '../components/WorkbenchSwitcher'
 import { MobileFullscreenButton } from '../components/MobileFullscreenButton'
@@ -71,7 +73,7 @@ function DesktopView({ chinese,toggle:toggleLanguage }: { chinese: boolean, togg
   const [detail,info] = useState('')
   const [notice,notify] = useState('')
   const [extraVars,setExtraVars] = useState<Record<string,string>>({})
-  const [mode,setMode] = useState('普通')
+  const [mode,setMode] = useState('Normal')
   const [objects,setObjects] = useState<string[]>([])
   const [position,move] = useState(0)
   const [elapsed,setElapsed] = useState(0)
@@ -141,6 +143,25 @@ function DesktopView({ chinese,toggle:toggleLanguage }: { chinese: boolean, togg
   const parent = thermal || extra ? id : viewer ? id === 'inspector' ? id : 'scopeView'
     : tool || matlab ? id : ['settings','stopTime'].includes(id) ? 'settings' : block
   const pane = resolvePane(parent,params.get('pane'))
+  const settingsOpen=parent==='settings'
+  const applied=useRef({solver,stop:draft.stop,dt:draft.dt,config:model.config})
+  useLayoutEffect(()=>{
+    if(!settingsOpen)applied.current={solver,stop:draft.stop,dt:draft.dt,config:model.config}
+  },[settingsOpen,solver,draft.stop,draft.dt,model.config])
+  function cancelSettings(){
+    const saved=applied.current
+    setSolver(saved.solver)
+    setDraft(old=>({...old,dt:saved.dt,stop:saved.stop}))
+    setModel(old=>({...old,config:saved.config}))
+    locate('library')
+  }
+  function applySettings(close:boolean){
+    try {parseParameters(draft,solver)}
+    catch(e){setError((e as Error).message);return}
+    applied.current={solver,stop:draft.stop,dt:draft.dt,config:model.config}
+    setError('')
+    if(close)locate('library')
+  }
   const thermalPage = thermal && thermalPanes.find(p => p.id === pane.id)
   const heatProps = thermal && thermalPage && { section:thermal, page:thermalPage, go:(key: string,child?: string) => locate(key,false,child) }
   const figure = figures[app]
@@ -177,9 +198,9 @@ function DesktopView({ chinese,toggle:toggleLanguage }: { chinese: boolean, togg
       if (guide === '查控件') guidePanel.current.querySelector('input')?.focus()
     }
   }, [id,pane?.id,guide,line,module,actionId,picked,reading])
-  function openBlock(selected:string) {
+  function openBlock(selected:string,properties=false) {
     dismiss()
-    setModule({selected})
+    setModule({selected,properties,field:properties?'#prop:General':undefined})
     setHidden(false)
     setGuide('操作讲解')
   }
@@ -483,7 +504,7 @@ function DesktopView({ chinese,toggle:toggleLanguage }: { chinese: boolean, togg
       onChange={e => setFlags({ ...flags, [pane.id === 'types' ? 'labels' : pane.id]: e.target.checked })}/>显示{pane.zh}</label>}
   </div>
   const openAction=action && !['manageBreaks','trace','comment','dock','brush','toggle','save','stop','clear','arrange','search'].includes(action.target) && !['bold','italic','shadow'].includes(action.id)
-  return <div onKeyDown={e=>{if(e.key==='Escape'){if(!action&&parent==='settings')locate('library');else dismiss()}}} className={'ml-workbench' + (hidden ? ' ml-clean' : '')}>
+  return <div onKeyDown={e=>{if(e.key==='Escape'){if(!action&&settingsOpen)cancelSettings();else dismiss()}}} className={'ml-workbench' + (hidden ? ' ml-clean' : '')}>
     <div className="ml-header">
       <WorkbenchSwitcher/>
       <button onClick={() => window.dispatchEvent(new Event(OPEN_GLOBAL_SEARCH_EVENT))}>全站搜索</button>
@@ -517,7 +538,8 @@ function DesktopView({ chinese,toggle:toggleLanguage }: { chinese: boolean, togg
       <div ref={ribbon} className="ml-tabs ml-ribbon" role="tablist" aria-label="Toolstrip">
         {tabs.map(name => <button role="tab" key={name} aria-selected={activeTab === name}
           onClick={() => {
-            if(!matlab&&(viewer||tool||parent==='settings'))locate('library')
+            if(settingsOpen)cancelSettings()
+            else if(!matlab&&(viewer||tool))locate('library')
             else dismiss()
             setPicked(name);setGuide('操作讲解')
           }}>{label(name)}</button>)}
@@ -525,7 +547,7 @@ function DesktopView({ chinese,toggle:toggleLanguage }: { chinese: boolean, togg
       </div>
       <div className="ml-tools" key={activeTab} data-strip={activeTab}>
         {groups.map(({group,items}) => <div key={group} data-group={group} className={items.some(t=>compactTool(group,t.id))?'mx-stacked':''}>
-          {items.map(t => <button key={t.id} data-tool={t.id} title={t.zh} aria-pressed={t.id==='logging'?studio.signals[studio.selected].log:['bold','italic','shadow'].includes(t.id)?!!style[t.id]:flags[t.id]}
+          {items.map(t => <Fragment key={t.id}><button data-tool={t.id} title={t.zh} aria-pressed={t.id==='logging'?studio.signals[studio.selected].log:['bold','italic','shadow'].includes(t.id)?!!style[t.id]:flags[t.id]}
             aria-label={label(t.id==='run'&&paused?'Continue':t.name,t.zh)}
             className={['prepare','modelOptions','gallery'].includes(t.id)?'mx-dropdown':compactTool(group,t.id)?'mx-small':''}
             onClick={e => {
@@ -534,14 +556,18 @@ function DesktopView({ chinese,toggle:toggleLanguage }: { chinese: boolean, togg
               if(actionId===t.id&&['menu','gallery','choice'].includes(action?.target))dismiss()
               else act(t.id)
             }}><ToolIcon id={t.id}/>
-            {!['prepare','modelOptions','gallery'].includes(t.id)&&label(t.id === 'run' && paused ? 'Continue' : t.name,t.zh)}
-            {['menu','choice','gallery'].includes(commands[t.id]?.target)&&<i aria-hidden="true">▾</i>}</button>)}
+            {t.id==='mode'?label(mode,mode):t.id==='breakList'?label('Breakpoints List',t.zh):
+             !['prepare','modelOptions','gallery'].includes(t.id)&&label(t.id === 'run' && paused ? 'Continue' : t.name,t.zh)}
+            {['menu','choice','gallery'].includes(commands[t.id]?.target)&&<i aria-hidden="true">▾</i>}</button>
+            {t.id==='stopTime'&&<input className="mx-stop-input" aria-label={label('Stop Time')+' (s)'} value={draft.stop}
+              onFocus={()=>{setGuide('操作讲解');info(topicById.stopTime.help+' '+topicById.stopTime.tip)}}
+              onChange={e=>change('stop',e.target.value)}/>}
+          </Fragment>)}
           <small>{label(group)}</small>
         </div>)}
       </div>
       <div className="ml-path">
         <span>{matlab ? '←   →   ↑   ▱   MATLAB  ›  Thermal' : '▧   heating'}</span>
-        {!matlab && <label>{label('Stop Time')} <input aria-label={label('Stop Time')+' (s)'} value={draft.stop} onChange={e => change('stop',e.target.value)}/> s</label>}
       </div>
     </>}
     {!!notice && <div className="ml-notice" role="status">{notice}</div>}
@@ -605,18 +631,23 @@ function DesktopView({ chinese,toggle:toggleLanguage }: { chinese: boolean, togg
         </div>
       </> : tool ? panel : viewer ? <ResultsViewer key={pane.parent} pane={pane} choose={choose} runs={runs}
         scope={figures.Simulink} locate={locate} csv={r => download('heating.csv',responseCsv(r))} stale={stale}/>
-      : <Diagram objects={objects} flags={flags} close={()=>locate('library')}
+      : <Diagram objects={objects} flags={flags} close={cancelSettings} apply={applySettings} info={info}
         contextMenu={contextMenu} studio={studio} run={figures.Simulink} position={position} stale={stale} act={act}
         diagnostic={(()=>{try{checkModel();return '模型检查通过'}catch(e){return (e as Error).message}})()}
         onSignal={i=>{dismiss();patch({selected:i,trace:''});setSignal(true);setPicked('Signal');setGuide('操作讲解')}}
-        removeObject={i=>setObjects(old=>old.filter((_,j)=>i!==j))} browse={(_,child) => openBlock(child)} pane={extra ? resolvePane(block,null) : pane} choose={extra ? child => locate(block,false,child) : choose}
+        removeObject={i=>setObjects(old=>old.filter((_,j)=>i!==j))} browse={(_,child,properties) => openBlock(child,properties)} pane={extra ? resolvePane(block,null) : pane} choose={extra ? child => locate(block,false,child) : choose}
         overlays={extras} dimensions={flags.dimensions} continuous={flags.continuous} block={block} onSelect={pickBlock} model={model} setModel={setModel}
         draft={draft} change={change} solver={solver} setSolver={setSolver} exportData={csv} showScope={() => locate('scopeView')}
         names={flags.names} signals={flags.signals} types={flags.labels}/>}
       {openAction && <ActionWindow studio={studio} patch={patch} anchor={anchor} popupTop={popupTop} stale={stale} block={block} model={model} noticeText={notice} config={config=>setModel({...model,config})} key={action.id} action={action} close={dismiss} act={act} info={info} draft={draft}
         previous={snapshot?.draft} change={change} run={figures.Simulink} toggle={toggle} flags={flags}
         choose={chooseAction} position={position} move={move} time={elapsed}/>}
-      {module && <BlockWindow key={module.selected} selected={module.selected}
+      {module?.properties ? <BlockProperties key={module.selected}
+        selected={module.selected} parameters={()=>openBlock(module.selected)}
+        values={blockValues['props:'+module.selected]??{}}
+        focus={field=>{setModule({...module,field});setGuide('操作讲解')}}
+        apply={v=>setBlockValues({...blockValues,['props:'+module.selected]:v})}
+        close={()=>setModule(undefined)}/> : module && <BlockWindow key={module.selected} selected={module.selected}
         focus={field=>{setModule({...module,field});setGuide('操作讲解')}}
         values={blockValues[module.selected]??{}} apply={v=>setBlockValues({...blockValues,[module.selected]:v})}
         close={()=>setModule(undefined)}/>}
@@ -643,9 +674,18 @@ function DesktopView({ chinese,toggle:toggleLanguage }: { chinese: boolean, togg
           {(detail||analysisWindows[action.id])&&<div className="ml-note">{detail||analysisWindows[action.id][0][3]}</div>}
         </article> :
         guide === '操作讲解' && module ? <BlockGuide {...module}/> :
+        guide === '操作讲解' && picked && !matlab && !thermal && stripTips[activeTab] ? <article key={activeTab}>
+          <small>Simulink / {label(activeTab)}</small>
+          <h2>{stripTips[activeTab][0]}</h2>
+          <p>{stripTips[activeTab][1]}</p>
+          {picked==='Signal'&&<p className="ml-note">{signalDescriptions[studio.selected]}</p>}
+          {detail&&<div className="ml-note">{detail}</div>}
+          <div className="mx-tabguide"><b>分组查看按钮说明</b>
+            {groups.map(g=><details key={g.group}><summary>{label(g.group)} · {g.items.length}</summary>
+              {g.items.map(t=><div key={t.id}><b>{t.zh} · {t.name}</b><p>{t.help}</p><p>{t.tip}</p></div>)}</details>)}</div>
+        </article> :
         guide === '操作讲解' ? <article>
           {heatProps ? <ThermalGuide {...heatProps}/> : <>
-          {picked==='Signal'&&<p>{signalDescriptions[studio.selected]}</p>}
           {picked && <div className="mx-tabguide"><b>{label(activeTab)} · 按钮说明</b>
             {groups.map(g=><details key={g.group}><summary>{label(g.group)} · {g.items.length}</summary>
               {g.items.map(t=><div key={t.id}><b>{t.zh}</b><p>{t.help}</p><p>{t.tip}</p></div>)}</details>)}</div>}
@@ -655,6 +695,7 @@ function DesktopView({ chinese,toggle:toggleLanguage }: { chinese: boolean, togg
             <button onClick={() => locate(lineInfo.id)}>对应 {topicById[lineInfo.id].name} →</button></div>}
           {pane && (tool || extra || viewer || id === parent || ['properties','stopTime'].includes(id)) &&
             <div className="ml-note"><b>{pane.group} / {pane.zh}</b><p>{pane.help}</p><p>{pane.tip}</p></div>}
+          {detail&&<div className="ml-note">{detail}</div>}
           <h4>这个功能做什么</h4><p>{topic.help}</p><div className="ml-hint"><b>怎么用</b><p>{topic.tip}</p></div>
           <button className="mt-start" onClick={showKnowledge}>看懂热阻、温升和能量守恒 ›</button>
           <h4>脚本与框图对照</h4>
@@ -666,9 +707,19 @@ function DesktopView({ chinese,toggle:toggleLanguage }: { chinese: boolean, togg
           <button key={p.id} aria-pressed={p.id === pane.id} onClick={() => choose(p.id)}>{i+1}. {p.zh}<small>{p.name}</small></button>) : lesson.map(([key,desc],i) =>
           <button key={key} aria-pressed={id === key} onClick={() => locate(key)}>{i+1}. {desc}</button>)}</div> :
           <div className="ml-list"><input type="search" placeholder="输入中文或英文" aria-label="查找控件" value={query} onChange={e => setQuery(e.target.value)}/>
-            {!thermal && groups.flatMap(g=>g.items).filter(t=>commands[t.id] && [t.name,t.zh,t.help].join(' ').toLowerCase().includes(query.trim().toLowerCase())).map(t=>
+            {!matlab&&!thermal&&studioIndex.filter(({command:t,trail})=>
+              [t.name,t.zh,t.help,...trail].join(' ').toLowerCase().includes(query.trim().toLowerCase())).map(({command:t,tab,trail})=>
+              <button key={'studio-'+t.id} onClick={()=>{
+                if(tab==='Signal')setSignal(true)
+                setPicked(tab)
+                act(t.id)
+                setAnchor(0)
+              }}>{t.name} · {t.zh}<small>{label(tab)} / {trail.map(v=>label(v)).join(' / ')}</small></button>)}
+            {!thermal && matlab && groups.flatMap(g=>g.items).filter(t=>commands[t.id] && [t.name,t.zh,t.help].join(' ').toLowerCase().includes(query.trim().toLowerCase())).map(t=>
               <button key={'action-'+t.id} onClick={()=>act(t.id)}>{t.name} · {t.zh}</button>)}
-            {topics.filter(t => [t.app,t.name,t.zh,t.help].join(' ').toLowerCase().includes(query.trim().toLowerCase())).map(t =>
+            {!thermal&&!matlab&&query.trim()&&browserEntries.filter(e=>!e.page.parent&&[e.page.name,e.page.zh,e.path].join(' ').toLowerCase().includes(query.trim().toLowerCase())).map(({page,path})=>
+              <button key={page.id} onClick={()=>openBlock(page.id)}>{page.name} · {page.zh}<small>{path}</small></button>)}
+            {topics.filter(t => (matlab||thermal||!commands[t.id])&&[t.app,t.name,t.zh,t.help].join(' ').toLowerCase().includes(query.trim().toLowerCase())).map(t =>
               <button key={t.id} onClick={() => readLesson(t.id)}>{t.name} · {t.zh}<small>{t.tab === '热管理讲解' ? '本站教学' : t.app} / {label(t.tab)}</small></button>)}
             {panes.filter(p => [p.group,p.name,p.zh,p.help,p.tip,'setup' in p ? p.setup : '',topicById[p.parent].name].join(' ').toLowerCase().includes(query.trim().toLowerCase())).map(p =>
               <button key={'pane-' + p.id} onClick={() => libraryEntries.some(e=>e.page.id===p.id) && !matlab && !thermal ? openBlock(p.id) : readLesson(p.parent,p.id)}>{p.name} · {p.zh}
@@ -679,6 +730,6 @@ function DesktopView({ chinese,toggle:toggleLanguage }: { chinese: boolean, togg
     {thermal ? <div className="ml-status"><span>本站教学 · 热管理</span><span>示例参数 · 本地即时计算</span></div> :
     <div className="ml-status"><span>{app} {label(paused && matlab ? 'Paused' : 'Ready')}</span>
       <span>{lastRun ? '上次运行 · ' + lastRun.t.length + ' 个采样点' : '尚未运行'}</span>
-      {!matlab && <span>{mode} · 100%</span>}<span>{matlab ? '固定脚本 · 可编辑数值' : solver === 'exact' ? '解析对照' : 'ode1 (Euler)'}</span></div>}
+      {!matlab && <span>{label(mode)} · 100%</span>}<span>{matlab ? '固定脚本 · 可编辑数值' : solver === 'exact' ? '解析对照' : 'ode1 (Euler)'}</span></div>}
   </div>
 }

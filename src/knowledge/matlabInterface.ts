@@ -1,6 +1,6 @@
 // Keep commands, filenames and signal names unchanged in either language.
 export const labels: Record<string,string> = {
-  'Trace Signal':'跟踪信号',Resources:'资源',Panels:'面板',Prepare:'准备', Performance:'性能', Tools:'工具',Compile:'编译','Evaluate and Manage':'评估和管理', Components:'组件',Move:'移动',
+  Normal:'普通',Accelerator:'加速','Rapid Accelerator':'快速加速','Breakpoints List':'断点列表','Trace Signal':'跟踪信号',Resources:'资源',Panels:'面板',Prepare:'准备', Performance:'性能', Tools:'工具',Compile:'编译','Evaluate and Manage':'评估和管理', Components:'组件',Move:'移动',
   'Copy and View':'复制和查看','Font and Paragraph':'字体和段落',Style:'样式',Signal:'信号',Mass:'质量','Specific heat':'比热','Mass type':'质量类型',Area:'面积',Thickness:'厚度','Thermal resistance':'热阻',
   'Convection type':'对流类型','Heat transfer coefficient':'换热系数','Radiation coefficient':'辐射系数','Thermal conductivity':'导热系数',
   Home:'主页', Plots:'绘图', Apps:'APP', Editor:'编辑器', 'Live Editor':'实时编辑器', Insert:'插入',

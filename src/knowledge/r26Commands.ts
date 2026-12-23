@@ -25,7 +25,7 @@ command('inputs','Connect Inputs','连接输入','将外部时间序列映射到
 command('signalEditor','Signal Editor','信号编辑器','为模型组织不同的输入工况和时间序列。','改变阶跃时刻或功率，比较冷启动与持续加热。','editor')
 command('parameters','Tune Parameters','调整参数','在一次运行前集中修改模型参数。','每次先改一个量，方便找出温升变化原因。','parameters')
 command('multiple','Multiple Simulations','多个仿真','组织不同输入组合的运行任务。','比较功率时保持热阻不变。本页只显示最近的运行记录。','@manager')
-command('mode','Simulation Mode','仿真模式','普通模式利于调试。加速模式通过生成仿真目标减少重复运算。','快速加速需要适用的编译环境。这里切换选项不生成代码。','choice','普通|加速|快速加速')
+command('mode','Simulation Mode','仿真模式','普通模式利于调试。加速模式通过生成仿真目标减少重复运算。','快速加速需要适用的编译环境。这里切换选项不生成代码。','choice','Normal|Accelerator|Rapid Accelerator')
 command('fast','Fast Restart','快速重启','在多轮仿真之间复用编译结果。','原软件启用后不能随意改变结构和不可调参数。本页仅演示开关。','toggle')
 command('back','Step Back','步退','回到上一个已保存的仿真状态，查看出错前的信号。','原软件需要先启用回退记录。在本例中沿采样序列回看。','step')
 command('forward','Step Forward','步进','推进到下一个仿真时间点。','观察 t0 前后的温升，每次前进一个样本。','step')
@@ -179,3 +179,23 @@ const smallKeys = new Set(('goto findFiles newVariable openVariable clear timer 
 export function compactTool(group:string,key:string) {
   return smallGroups.has(group)||smallKeys.has(key)
 }
+
+// Walk the same menu links that the toolbar renders. A command may have several entry points.
+function indexStudioCommands(){
+  const index=new Map<string,{command:Command,tab:string,trail:string[]}>()
+  function visit(id:string,tab:string,trail:string[]){
+    const command=commands[id]
+    if(!command||index.has(id))return
+    index.set(id,{command,tab,trail})
+    for(const field of command.fields){
+      if(field.startsWith('@'))visit(field.slice(1),tab,[...trail,command.zh])
+    }
+  }
+  for(const tab of ['Simulation','Debug','Modeling','Format','Apps','Signal']){
+    for(const group of ribbonGroups('Simulink',tab)){
+      for(const item of group.items)visit(item.id,tab,[group.group])
+    }
+  }
+  return [...index.values()]
+}
+export const studioIndex=indexStudioCommands()

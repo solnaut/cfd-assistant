@@ -41,7 +41,7 @@ export function ActionWindow(props:Props){
   function item(raw:string) {
     const key=raw.slice(1)
     const child=raw.startsWith('@')?(commands[key]??topicById[key]):undefined
-    const title=child?label(child.name,child.zh):raw
+    const title=child?label(child.name,child.zh):label(raw)
     const help=child?[child.help,child.tip].join(' '):title
     if(![raw,title,child?.name,child?.zh].join(' ').toLowerCase().includes(query.toLowerCase()))return null
     return <button key={raw} title={child?.zh} aria-pressed={flags[key]??(selection===raw)}

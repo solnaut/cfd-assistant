@@ -1,0 +1,201 @@
+{
+  "foundation.thermal_liquid.utilities.thermal_liquid_settings": {
+    "plot": [
+      "Thermal Liquid Properties"
+    ]
+  },
+  "foundation.two_phase_fluid.utilities.two_phase_fluid_properties": {
+    "plot": [
+      "Two-Phase Fluid Properties (3D)",
+      "Two-Phase Fluid Properties (Contour)"
+    ]
+  },
+  "batt.cells.batteryEquivalentCircuit": {
+    "fault": [
+      "Additional resistance",
+      "Internal short"
+    ],
+    "utility": [
+      "Derived data sheet"
+    ]
+  },
+  "batt.cells.electrochemical.batterySingleParticle": {
+    "fault": [
+      "Additional resistance"
+    ]
+  },
+  "fluids.moist_air.turbomachinery.compressor": {
+    "plot": [
+      "Compressor map"
+    ]
+  },
+  "fluids.moist_air.turbomachinery.fan": {
+    "plot": [
+      "Fan characteristics"
+    ]
+  },
+  "fluids.moist_air.turbomachinery.positive_displacement_compressor": {
+    "plot": [
+      "Volumetric efficiency"
+    ]
+  },
+  "fluids.moist_air.turbomachinery.turbine": {
+    "plot": [
+      "Turbine map"
+    ]
+  },
+  "fluids.moist_air.valves_orifices.directional_control_valves.directional_valve_2_way": {
+    "plot": [
+      "Valve characteristics"
+    ]
+  },
+  "fluids.moist_air.valves_orifices.directional_control_valves.directional_valve_3_way": {
+    "plot": [
+      "Valve characteristics"
+    ]
+  },
+  "fluids.moist_air.valves_orifices.directional_control_valves.directional_valve_4_way_2_position": {
+    "plot": [
+      "Valve characteristics"
+    ]
+  },
+  "fluids.moist_air.valves_orifices.directional_control_valves.directional_valve_4_way_3_position": {
+    "plot": [
+      "Valve characteristics"
+    ]
+  },
+  "fluids.two_phase_fluid.fluid_machines.centrifugal_pump": {
+    "plot": [
+      "Pump characteristics"
+    ]
+  },
+  "fluids.two_phase_fluid.fluid_machines.compressor": {
+    "plot": [
+      "Compressor map"
+    ]
+  },
+  "fluids.two_phase_fluid.fluid_machines.fixed_displacement_pump": {
+    "fault": [
+      "Displacement",
+      "Leakage",
+      "Shaft friction torque"
+    ]
+  },
+  "fluids.two_phase_fluid.fluid_machines.positive_displacement_compressor": {
+    "plot": [
+      "Volumetric efficiency"
+    ]
+  },
+  "fluids.two_phase_fluid.fluid_machines.turbine": {
+    "plot": [
+      "Turbine map"
+    ]
+  },
+  "fluids.two_phase_fluid.utilities.two_phase_fluid_predefined_properties": {
+    "plot": [
+      "Two-Phase Fluid Properties (3D)",
+      "Two-Phase Fluid Properties (Contour)"
+    ]
+  },
+  "fluids.two_phase_fluid.valves_orifices.directional_control_valves.directional_valve_4_way_2_position_liquid": {
+    "plot": [
+      "Valve characteristics"
+    ]
+  },
+  "fluids.two_phase_fluid.valves_orifices.directional_control_valves.directional_valve_4_way_3_position_liquid": {
+    "plot": [
+      "Valve characteristics"
+    ]
+  },
+  "fluids.two_phase_fluid.valves_orifices.flow_control_valves.thermostatic_expansion_valve": {
+    "plot": [
+      "4-quadrant diagram"
+    ]
+  },
+  "fluids.heat_exchangers.thermal_liquid.heat_exchanger_TL_TL": {
+    "utility": [
+      "Derived data sheet"
+    ]
+  },
+  "fluids.thermal_liquid.pumps_motors.centrifugal_pump": {
+    "plot": [
+      "Pump characteristics"
+    ]
+  },
+  "fluids.thermal_liquid.pumps_motors.fixed_displacement_motor": {
+    "fault": [
+      "Displacement",
+      "Leakage",
+      "Shaft friction torque"
+    ]
+  },
+  "fluids.thermal_liquid.pumps_motors.fixed_displacement_pump": {
+    "fault": [
+      "Displacement",
+      "Leakage",
+      "Shaft friction torque"
+    ]
+  },
+  "fluids.thermal_liquid.utilities.thermal_liquid_properties": {
+    "plot": [
+      "Thermal Liquid Properties"
+    ]
+  },
+  "fluids.thermal_liquid.valves.directional_control_valves.directional_valve_2_way": {
+    "fault": [
+      "2-Way Directional Valve Area"
+    ],
+    "plot": [
+      "Valve characteristics"
+    ]
+  },
+  "fluids.thermal_liquid.valves.directional_control_valves.directional_valve_3_way": {
+    "fault": [
+      "3-Way Directional Valve Area"
+    ],
+    "plot": [
+      "Valve characteristics"
+    ]
+  },
+  "fluids.thermal_liquid.valves.directional_control_valves.directional_valve_4_way_2_position": {
+    "fault": [
+      "4-Way 2-Position Directional Valve Area"
+    ],
+    "plot": [
+      "Valve characteristics"
+    ]
+  },
+  "fluids.thermal_liquid.valves.directional_control_valves.directional_valve_4_way_3_position": {
+    "fault": [
+      "4-Way 3-Position Directional Valve Area"
+    ],
+    "plot": [
+      "Valve characteristics"
+    ]
+  },
+  "fluids.thermal_liquid.valves.directional_control_valves.check_valve": {
+    "fault": [
+      "Check Valve Area"
+    ]
+  },
+  "fluids.thermal_liquid.valves.orifice": {
+    "fault": [
+      "Orifice Area"
+    ]
+  },
+  "fluids.thermal_liquid.valves.pressure_control_valves.pressure_compensator_valve": {
+    "fault": [
+      "Pressure Compensator Valve Area"
+    ]
+  },
+  "fluids.thermal_liquid.valves.pressure_control_valves.pressure_reducing_valve": {
+    "fault": [
+      "Pressure Reducing Valve Area"
+    ]
+  },
+  "fluids.thermal_liquid.valves.pressure_control_valves.pressure_relief_valve": {
+    "fault": [
+      "Pressure Relief Valve Area"
+    ]
+  }
+}

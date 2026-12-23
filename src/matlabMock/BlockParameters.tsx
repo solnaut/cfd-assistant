@@ -2,14 +2,14 @@ import { useState } from 'react'
 import { parseParameters } from '../calculators/matlabResponse'
 import { blockFields,fields,topicById } from '../knowledge/matlabLesson'
 import { resolvePane } from '../knowledge/matlabPanes'
-import { configurationFields } from '../knowledge/modelSettings'
+import { configurationFields,fieldHelp } from '../knowledge/modelSettings'
 import type { Draft,Parameter } from '../models/matlabLesson'
 import { PaneTabs } from './PaneTabs'
 import { useLabel } from './language'
 import type { DiagramState } from './diagramState'
 
 type Values=Record<string,string>
-export function ConfigFields({id,values,set}:{id:string,values:Values,set:(v:Values)=>void}){
+export function ConfigFields({info,id,values,set}:{info:(text:string)=>void,id:string,values:Values,set:(v:Values)=>void}){
   const l=useLabel()
   if(!configurationFields[id])return null
   return <div className="mx-options-form">
@@ -17,7 +17,7 @@ export function ConfigFields({id,values,set}:{id:string,values:Values,set:(v:Val
       const key=id+'.'+name
       const value=values[key]??initial
       const update=(v:string)=>set({...values,[key]:v})
-      return <label key={name}>{l(name,zh)}
+      return <label key={name} onFocus={()=>info(fieldHelp[name])}>{l(name,zh)}
         {options?<select value={value} onChange={e=>update(e.target.value)}>
           {options.split('|').map(v=><option key={v}>{v}</option>)}</select>:
           <input value={value} onChange={e=>update(e.target.value)}/>}
@@ -61,7 +61,7 @@ export function BlockParameters({block,draft,change,info,close,act,model,config}
         <input value={values[k]} onFocus={()=>info(fields[k][2])} onChange={e=>setValues({...values,[k]:e.target.value})}/></label>)}
     </>}
     {block==='scope'&&pane.group!=='Main'&&<p>1 × double · K</p>}
-    <ConfigFields id={pane.id} values={settings} set={setSettings}/>
+    <ConfigFields info={info} id={pane.id} values={settings} set={setSettings}/>
     {error&&<p role="alert">{error}</p>}
     <footer>
       <button onClick={()=>{if(apply())close()}}>{l('OK','确定')}</button>
